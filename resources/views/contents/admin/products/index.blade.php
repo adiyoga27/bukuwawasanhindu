@@ -133,6 +133,12 @@
                                 placeholder="Masukkan nama pengarang buku ..." required>
                         </div>
                         <div class="mb-3">
+                            <label for="page_count" class="form-label">Tebal Halaman</label>
+                            <input type="number" min="1" class="form-control" name="page_count" id="page_count"
+                                placeholder="Masukkan jumlah halaman buku ...">
+                            <p>Contoh : 120</p>
+                        </div>
+                        <div class="mb-3">
                             <label for="categoryName" class="form-label">Bintang</label>
                             <input type="number" min="1" max="5" class="form-control" name="rating"
                                 id="rating" placeholder="Masukkan jumlah bintang ..." required>
@@ -244,6 +250,10 @@
                         <div class="mb-3">
                             <label>Pengarang</label>
                             <input type="text" class="form-control" name="author" id="edit_author" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Tebal Halaman</label>
+                            <input type="number" min="1" class="form-control" name="page_count" id="edit_page_count">
                         </div>
                         <div class="mb-3">
                             <label>Bintang</label>
@@ -666,6 +676,7 @@
                         $('#edit_category_id').val(product.category_id);
                         $('#edit_title').val(product.title);
                         $('#edit_author').val(product.author);
+                        $('#edit_page_count').val(product.page_count || '');
                         $('#edit_rating').val(product.rating);
                         $('#edit_price').val(product.price);
                         $('#edit_discount').val(product.discount);

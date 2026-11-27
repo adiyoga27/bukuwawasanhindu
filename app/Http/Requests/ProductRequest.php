@@ -22,6 +22,7 @@ class ProductRequest extends FormRequest
         return [
             'title'       => 'required|string|max:255',
             'author'      => 'required|string|max:255',
+            'page_count'  => 'nullable|integer|min:1|max:100000',
             'description' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
             'price'       => 'required|numeric|min:0',
@@ -55,6 +56,9 @@ class ProductRequest extends FormRequest
             'author.required' => 'Nama penulis wajib diisi.',
             'author.string'   => 'Nama penulis harus berupa teks.',
             'author.max'      => 'Nama penulis maksimal 255 karakter.',
+
+            'page_count.integer' => 'Tebal halaman harus berupa angka.',
+            'page_count.min'     => 'Tebal halaman minimal 1.',
 
             'description.string' => 'Deskripsi harus berupa teks.',
 

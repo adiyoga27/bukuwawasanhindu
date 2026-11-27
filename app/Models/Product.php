@@ -11,6 +11,7 @@ class Product extends Model
     protected $fillable = [
         'title',
         'author',
+        'page_count',
         'category_id',
         'price',
         'discount',

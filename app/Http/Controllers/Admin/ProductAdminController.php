@@ -45,6 +45,7 @@ class ProductAdminController extends Controller
             Product::create([
                 'title'       => $request->title,
                 'author'      => $request->author,
+                'page_count'  => $request->page_count ?: null,
                 'description' => $request->description,
                 'category_id' => $request->category_id,
                 'price'       => $request->price,
@@ -115,6 +116,7 @@ class ProductAdminController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'author' => 'required|string|max:255',
+            'page_count' => 'nullable|integer|min:1|max:100000',
             'description' => 'nullable|string',
             'category_id' => 'required|exists:categories,id',
             'price' => 'required|numeric|min:0',
@@ -145,6 +147,7 @@ class ProductAdminController extends Controller
             $product->update([
                 'title' => $request->title,
                 'author' => $request->author,
+                'page_count' => $request->page_count ?: null,
                 'description' => $request->description,
                 'category_id' => $request->category_id,
                 'price' => $request->price,
