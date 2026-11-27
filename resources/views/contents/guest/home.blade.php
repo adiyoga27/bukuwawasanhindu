@@ -1,33 +1,50 @@
 @extends('layouts/guest')
 @section('css')
-    <title>Buku Wawasan Hindu | Sebuah Buku Sejuta Pencerahan Hindu</title>
-    <meta name="title" content="Buku Wawasan Hindu | Sebuah Buku Sejuta Pencerahan Hindu">
-    <meta name="description"
-        content="Buku Wawasan Hindu adalah toko buku Hindu online terpercaya yang menghadirkan beragam koleksi bacaan seputar ajaran, filsafat, budaya, dan spiritualitas Hindu. Temukan kebijaksanaan dalam koleksi buku dan artikel kami.">
-    <meta name="keywords"
-        content="buku Hindu, literatur Hindu, filsafat Hindu, budaya Hindu, dharma, yoga, meditasi, spiritualitas Hindu, kitab suci Hindu, agama Hindu, Bali, Nusantara">
-    <meta name="author" content="Buku Wawasan Hindu">
-    <meta name="robots" content="index, follow">
-    <meta name="language" content="id">
-
-    {{-- Open Graph / Facebook --}}
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:title" content="Buku Wawasan Hindu">
-    <meta property="og:description"
-        content="Buku Wawasan Hindu adalah toko buku Hindu online terpercaya dengan koleksi teks suci, tafsir, panduan upacara, sejarah Hindu, hingga literatur populer tentang dharma, yoga, dan meditasi.">
-    <meta property="og:image" content="{{ url('assets/images/logo.jpg') }}">
-
-    {{-- Twitter --}}
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:url" content="{{ url()->current() }}">
-    <meta name="twitter:title" content="Buku Wawasan Hindu">
-    <meta name="twitter:description"
-        content="Temukan kebijaksanaan dalam koleksi buku dan artikel kami tentang agama Hindu, filosofi, budaya, dan spiritualitas.">
-    <meta name="twitter:image" content="{{ url('assets/images/logo.jpg') }}">
+    @php
+        $homeDefaultTitle = 'Buku Wawasan Hindu | Sebuah Buku Sejuta Pencerahan Hindu';
+        $homeDefaultDesc = 'Buku Wawasan Hindu adalah toko buku Hindu online terpercaya yang menghadirkan beragam koleksi bacaan seputar ajaran, filsafat, budaya, dan spiritualitas Hindu. Temukan kebijaksanaan dalam koleksi buku dan artikel kami.';
+        $homeDefaultKeywords = 'buku Hindu, literatur Hindu, filsafat Hindu, budaya Hindu, dharma, yoga, meditasi, spiritualitas Hindu, kitab suci Hindu, agama Hindu, Bali, Nusantara';
+        $homeImage = $configs?->seo_og_image ? url('storage/' . $configs->seo_og_image) : url('assets/images/logo.jpg');
+        $homeSameAs = array_values(array_filter([$configs?->facebook, $configs?->instagram, $configs?->youtube, $configs?->tiktok], fn ($v) => $v && str_starts_with($v, 'http')));
+    @endphp
+    @include('partials.seo-meta', [
+        'seoTitle' => $configs?->seo_meta_title ?: $homeDefaultTitle,
+        'seoDescription' => $configs?->seo_meta_description ?: $homeDefaultDesc,
+        'seoKeywords' => $configs?->seo_meta_keywords ?: $homeDefaultKeywords,
+        'seoImage' => $homeImage,
+        'seoUrl' => url('/'),
+        'seoType' => 'website',
+        'seoJsonLd' => [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                array_filter([
+                    '@type' => 'Organization',
+                    '@id' => url('/') . '#organization',
+                    'name' => $configs?->app_name ?: 'Buku Wawasan Hindu',
+                    'url' => url('/'),
+                    'logo' => url('assets/images/logo.jpg'),
+                    'email' => $configs?->email,
+                    'telephone' => $configs?->phone,
+                    'sameAs' => $homeSameAs ?: null,
+                ]),
+                [
+                    '@type' => 'WebSite',
+                    '@id' => url('/') . '#website',
+                    'name' => 'Buku Wawasan Hindu',
+                    'url' => url('/'),
+                    'inLanguage' => 'id-ID',
+                    'publisher' => ['@id' => url('/') . '#organization'],
+                    'potentialAction' => [
+                        '@type' => 'SearchAction',
+                        'target' => url('book') . '?search={search_term_string}',
+                        'query-input' => 'required name=search_term_string',
+                    ],
+                ],
+            ],
+        ],
+    ])
 
     {{-- Additional --}}
-    <link rel="canonical" href="{{ url()->current() }}">
     <meta name="theme-color" content="#8B0000">
 
 

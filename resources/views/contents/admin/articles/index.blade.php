@@ -94,7 +94,7 @@
                                                             </div>
                                                             <div class="mb-3">
                                                                 <label for="content" class="form-label">Isi Artikel</label>
-                                                                <textarea class="form-control elm1" name="content" required>{{ $item->content }}</textarea>
+                                                                <textarea class="form-control elm1" name="content" id="content_{{ $item->id }}" required>{{ $item->content }}</textarea>
                                                             </div>
                                                             <div class="mb-3">
                                                                 <label for="meta_keywords" class="form-label">Tags</label>
@@ -103,6 +103,21 @@
                                                                     placeholder="Masukkan nama keyword / tags">
                                                                 <p>Contoh: buku, alam semesta, tips trik</p>
                                                             </div>
+                                                            @include('partials.seo-panel', [
+                                                                'seoId' => 'article_seo_' . $item->id,
+                                                                'names' => ['slug' => 'slug'],
+                                                                'values' => [
+                                                                    'focus' => $item->focus_keyword,
+                                                                    'title' => $item->meta_title,
+                                                                    'desc' => $item->meta_description,
+                                                                    'slug' => $item->slug,
+                                                                ],
+                                                                'titleSource' => 'input[name=title]',
+                                                                'editorId' => 'content_' . $item->id,
+                                                                'baseUrl' => url('articles') . '/',
+                                                                'minWords' => 300,
+                                                                'imageSources' => 'input[name=featured_image],img',
+                                                            ])
                                                             <div class="mb-3">
                                                                 <img src="{{ url('storage/') }}/{{ $item->featured_image }}" width="100px">
                                                             </div>
@@ -186,7 +201,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="content" class="form-label">Isi Artikel</label>
-                            <textarea class="form-control elm1" name="content" required> </textarea>
+                            <textarea class="form-control elm1" name="content" id="content_add" required> </textarea>
                         </div>
                         <div class="mb-3">
                             <label for="meta_keywords" class="form-label">Tags</label>
@@ -194,6 +209,15 @@
                                 placeholder="Masukkan nama keyword / tags">
                             <p>Contoh: buku, alam semesta, tips trik</p>
                         </div>
+                        @include('partials.seo-panel', [
+                            'seoId' => 'article_seo_add',
+                            'names' => ['slug' => 'slug'],
+                            'titleSource' => 'input[name=title]',
+                            'editorId' => 'content_add',
+                            'baseUrl' => url('articles') . '/',
+                            'minWords' => 300,
+                            'imageSources' => 'input[name=featured_image]',
+                        ])
                         <div class="mb-3">
                             <label for="thumbnail" class="form-label">Upload Thumbnail</label>
                             <input type="file" class="form-control" name="featured_image" id="featured_image" required>

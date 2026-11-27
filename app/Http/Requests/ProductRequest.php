@@ -34,6 +34,10 @@ class ProductRequest extends FormRequest
             'shopee'      => 'nullable|string',
             'tiktokshop'      => 'nullable|string',
             'keyword'     => 'nullable',
+            'slug'             => 'nullable|string|max:255',
+            'meta_title'       => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'focus_keyword'    => 'nullable|string|max:255',
         ];
     }
 

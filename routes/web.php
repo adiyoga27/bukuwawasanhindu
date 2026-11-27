@@ -14,9 +14,11 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Guest\BookController;
 use App\Http\Controllers\Guest\CartController;
 use App\Http\Controllers\Guest\PageController;
+use App\Http\Controllers\Guest\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'index'])->name('home');
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/book', [BookController::class, 'index'])->name('book');
 Route::get('/product/{slug}', [BookController::class, 'show']);
 Route::get('/categories/{slug}', [BookController::class, 'showByCategory']);

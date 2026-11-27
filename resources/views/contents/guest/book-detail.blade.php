@@ -2,26 +2,64 @@
 @section('css')
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $book->title }} | Buku Wawasan Hindu</title>
-    {{-- Buatkan meta data untuk SEO, title, description, keywords, author, publisher, dan lain-lain . deskripsi ambil 100 kata saja dan isi titik titik ... --}}
-    <link rel="canonical" href="{{ url('product/' . $book->slug) }}">
-    <meta name="description" content="{{ Str::limit(strip_tags($book->description), 225, '...') }}">
-    <meta name="keywords" content="Ebook, Buku Wawasan Hindu, Kandapat">
-    <meta name="author" content="Buku Wawasan Hindu">
-    <meta name="title" content="{{ $book->title }} ">
-    <meta name="image" content="{{ url('storage/') }}/{{ $book->thumbnail }}">
-
-    <meta property="og:title" content="{{ $book->title }} | Buku Wawasan Hindu">
-    <meta property="og:description" content="{{ Str::limit(strip_tags($book->description), 225, '...') }}">
-    <meta property="og:image" content="{{ url('storage/') }}/{{ $book->thumbnail }}">
-    <meta property="og:url" content="{{ url('product/' . $book->slug) }}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $book->title }} | Buku Wawasan Hindu">
-    <meta name="twitter:description" content="{{ Str::limit(strip_tags($book->description), 225, '...') }}">
-    <meta name="twitter:image" content="{{ url('storage/') }}/{{ $book->thumbnail }}">
+    @php
+        $bookUrl = url('product/' . $book->slug);
+        $bookImage = $book->thumbnail ? url('storage/' . $book->thumbnail) : url('assets/images/logo.jpg');
+        $bookDesc = $book->meta_description ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($book->description), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 160, '...');
+        $bookKeywords = collect([$book->focus_keyword, $book->keyword, 'Buku Wawasan Hindu'])
+            ->filter()->flatMap(fn ($k) => explode(',', $k))->map(fn ($k) => trim($k))->filter()->unique()->implode(', ');
+        $bookPrice = $book->discount > 0 ? $book->discount : $book->price;
+    @endphp
+    @include('partials.seo-meta', [
+        'seoTitle' => $book->meta_title ?: $book->title . ' | Buku Wawasan Hindu',
+        'seoDescription' => $bookDesc,
+        'seoKeywords' => $bookKeywords,
+        'seoImage' => $bookImage,
+        'seoUrl' => $bookUrl,
+        'seoType' => 'product',
+        'seoJsonLd' => [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                array_filter([
+                    '@type' => 'Book',
+                    'name' => $book->title,
+                    'url' => $bookUrl,
+                    'image' => $bookImage,
+                    'description' => $bookDesc,
+                    'author' => $book->author ? ['@type' => 'Person', 'name' => $book->author] : null,
+                    'genre' => $book->category?->name,
+                    'inLanguage' => 'id-ID',
+                ]),
+                array_filter([
+                    '@type' => 'Product',
+                    'name' => $book->title,
+                    'url' => $bookUrl,
+                    'image' => $bookImage,
+                    'description' => $bookDesc,
+                    'category' => $book->category?->name,
+                    'brand' => ['@type' => 'Brand', 'name' => 'Buku Wawasan Hindu'],
+                    'offers' => [
+                        '@type' => 'Offer',
+                        'url' => $bookUrl,
+                        'priceCurrency' => 'IDR',
+                        'price' => (float) $bookPrice,
+                        'availability' => $book->is_active ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                        'seller' => ['@type' => 'Organization', 'name' => 'Buku Wawasan Hindu'],
+                    ],
+                ]),
+                [
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => array_values(array_filter([
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => url('/')],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Buku', 'item' => url('book')],
+                        ['@type' => 'ListItem', 'position' => 3, 'name' => $book->title, 'item' => $bookUrl],
+                    ])),
+                ],
+            ],
+        ],
+    ])
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

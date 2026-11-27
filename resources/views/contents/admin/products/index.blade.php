@@ -157,7 +157,7 @@
                         </div>
                         <div class="mb-3">
                             <label for="categoryName" class="form-label">Deskripsi</label>
-                            <textarea class="form-control elm1" name="description" required>
+                            <textarea class="form-control elm1" name="description" id="description" required>
                           </textarea>
                         </div>
                         <div class="mb-3">
@@ -191,6 +191,15 @@
                             <p style="color:red"> Contoh: Agama, Yoga,</p>
 
                         </div>
+                        @include('partials.seo-panel', [
+                            'seoId' => 'add_seo',
+                            'names' => ['slug' => 'slug'],
+                            'titleSource' => '#title',
+                            'editorId' => 'description',
+                            'baseUrl' => url('product') . '/',
+                            'minWords' => 150,
+                            'imageSources' => '#thumbnail',
+                        ])
                         <div class="mb-3">
                             <label for="categoryStatus" class="form-label">Status</label>
                             <select class="form-select" name="is_active" required>
@@ -278,6 +287,15 @@
                             <label>Tags</label>
                             <input type="text" class="form-control" name="keyword" id="edit_keyword">
                         </div>
+                        @include('partials.seo-panel', [
+                            'seoId' => 'edit_seo',
+                            'names' => ['slug' => 'slug'],
+                            'titleSource' => '#edit_title',
+                            'editorId' => 'edit_description',
+                            'baseUrl' => url('product') . '/',
+                            'minWords' => 150,
+                            'imageSources' => '#edit_thumbnail,#edit_thumbnail_preview',
+                        ])
                         <div class="mb-3">
                             <label>Status</label>
                             <select class="form-control" name="is_active" id="edit_is_active">
@@ -657,6 +675,10 @@
                         $('#edit_tiktokshop').val(product.tiktokshop);
                         $('#edit_keyword').val(product.keyword);
                         $('#edit_is_active').val(product.is_active);
+                        $('#edit_seo_focus').val(product.focus_keyword || '');
+                        $('#edit_seo_title').val(product.meta_title || '');
+                        $('#edit_seo_slug').val(product.slug || '');
+                        $('#edit_seo_desc').val(product.meta_description || '');
 
                         // TinyMCE set content
                         if (tinymce.get('edit_description')) {
@@ -664,6 +686,7 @@
                         }
 
                         $('#editFormModal').modal('show');
+                        if (window.SeoAnalyzer) SeoAnalyzer.refresh(document.getElementById('edit_seo'));
                     } else {
                         Swal.fire("Error", "Data produk tidak ditemukan!", "error");
                     }

@@ -15,8 +15,16 @@ class WebsiteController extends Controller
     }
     public function store(Request $request)
     {
+        $request->validate([
+            'seo_meta_title'       => 'nullable|string|max:255',
+            'seo_meta_description' => 'nullable|string|max:500',
+            'seo_meta_keywords'    => 'nullable|string|max:1000',
+            'seo_focus_keyword'    => 'nullable|string|max:255',
+            'seo_og_image'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
+        ]);
+
         try {
-            Website::firstOrCreate([
+            $data = [
                 'app_name' => $request->name,
                 'address' => $request->address,
                 'phone' => $request->phone,
@@ -27,21 +35,21 @@ class WebsiteController extends Controller
                 'youtube' => $request->youtube,
                 'shopee' => $request->shopee,
                 'tokopedia' => $request->tokopedia,
-                'lazada' => $request->lazada
-            ]);
-            Website::first()->update([
-                'app_name' => $request->name,
-                'address' => $request->address,
-                'phone' => $request->phone,
-                'email' => $request->email,
-                'facebook' => $request->facebook,
-                'instagram' => $request->instagram,
-                'tiktok' => $request->tiktok,
-                'youtube' => $request->youtube,
-                'shopee' => $request->shopee,
-                'tokopedia' => $request->tokopedia,
-                'lazada' => $request->lazada
-            ]);
+                'lazada' => $request->lazada,
+                'seo_meta_title' => $request->seo_meta_title,
+                'seo_meta_description' => $request->seo_meta_description,
+                'seo_meta_keywords' => $request->seo_meta_keywords,
+                'seo_focus_keyword' => $request->seo_focus_keyword,
+            ];
+
+            if ($request->hasFile('seo_og_image')) {
+                $data['seo_og_image'] = $request->file('seo_og_image')->store('seo', 'public');
+            }
+
+            // Selalu update baris pertama (yang dipakai di seluruh website), buat baru hanya jika tabel kosong
+            $website = Website::first();
+            $website ? $website->update($data) : Website::create($data);
+
             return redirect()->back()->with('success', 'Berhasil merubah Website');
         } catch (\Throwable $th) {
             throw $th;

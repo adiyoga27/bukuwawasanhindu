@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\SeoSlug;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -38,15 +39,8 @@ class ProductAdminController extends Controller
     {
         try {
 
-            $slug = Str::slug($request->title);
-            $originalSlug = $slug;
-            $counter = 1;
-
-            // cek apakah slug sudah ada di database
-            while (Product::where('slug', $slug)->exists()) {
-                $slug = $originalSlug . '-' . $counter;
-                $counter++;
-            }
+            // slug dari input SEO (jika diisi), kalau kosong dari judul
+            $slug = SeoSlug::unique(Product::class, $request->slug ?: $request->title);
 
             Product::create([
                 'title'       => $request->title,
@@ -61,6 +55,9 @@ class ProductAdminController extends Controller
                 'shopee'      => $request->shopee,
                 'tiktokshop'      => $request->tiktokshop,
                 'keyword'     => $request->keyword,
+                'meta_title'       => $request->meta_title,
+                'meta_description' => $request->meta_description,
+                'focus_keyword'    => $request->focus_keyword,
                 'thumbnail'   => $request->file('thumbnail')
                     ? $request->file('thumbnail')->store('products', 'public')
                     : null,
@@ -131,17 +128,20 @@ class ProductAdminController extends Controller
             'tiktokshop' => 'string',
             
             'keyword' => 'string|nullable',
+            'slug' => 'nullable|string|max:255',
+            'meta_title' => 'nullable|string|max:255',
+            'meta_description' => 'nullable|string|max:500',
+            'focus_keyword' => 'nullable|string|max:255',
         ]);
-        $slug = Str::slug($request->title);
-        $originalSlug = $slug;
-        $counter = rand(1, 100);
-        // cek apakah slug sudah ada di database
-        while (Product::where('slug', $slug)->exists()) {
-            $slug = $originalSlug . '-' . $counter;
-            $counter++;
-        }
         try {
-            $product = Product::where('id', $id)->first();
+            $product = Product::where('id', $id)->firstOrFail();
+
+            // Pertahankan slug lama bila tidak diubah, supaya URL yang sudah terindex Google tidak rusak
+            $desiredSlug = Str::slug($request->slug ?: $request->title);
+            $slug = $desiredSlug === $product->slug
+                ? $product->slug
+                : SeoSlug::unique(Product::class, $desiredSlug, $product->id);
+
             $product->update([
                 'title' => $request->title,
                 'author' => $request->author,
@@ -154,6 +154,9 @@ class ProductAdminController extends Controller
                 'lazada' => $request->lazada,
                 'keyword' => $request->keyword,
                 'tiktokshop'      => $request->tiktokshop,
+                'meta_title' => $request->meta_title,
+                'meta_description' => $request->meta_description,
+                'focus_keyword' => $request->focus_keyword,
 
                 'discount' => $request->discount,
                 'thumbnail' => $request->file('thumbnail') ? $request->file('thumbnail')->store('products', 'public') : $product->thumbnail,
@@ -167,7 +170,7 @@ class ProductAdminController extends Controller
             ]);
         } catch (\Throwable $th) {
              return response()->json([
-                'status' => true,
+                'status' => false,
                 'message' => 'Failed to update product: ' . $th->getMessage()
             ]);
             // return redirect()->back()->with('error', 'Failed to update product: ' . $th->getMessage());

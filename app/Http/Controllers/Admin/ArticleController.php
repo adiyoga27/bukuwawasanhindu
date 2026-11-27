@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\CategoryArticle;
+use App\Support\SeoSlug;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -50,12 +51,14 @@ class ArticleController extends Controller
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:255',
             'meta_keywords' => 'nullable|string|max:255',
+            'focus_keyword' => 'nullable|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'is_published' => 'boolean',
             'published_at' => 'nullable|date',
         ]);
 
         $data = $request->except('featured_image', 'tags');
-        $data['slug'] = Str::slug($request->title);
+        $data['slug'] = SeoSlug::unique(Article::class, $request->slug ?: $request->title);
         $data['user_id'] = auth()->id();
 
         if ($request->hasFile('featured_image')) {
@@ -87,12 +90,18 @@ class ArticleController extends Controller
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:255',
             'meta_keywords' => 'nullable|string|max:255',
+            'focus_keyword' => 'nullable|string|max:255',
+            'slug' => 'nullable|string|max:255',
             'is_published' => 'boolean',
             'published_at' => 'nullable|date',
         ]);
 
         $data = $request->except('featured_image', 'tags');
-        $data['slug'] = Str::slug($request->title);
+        // Pertahankan slug lama bila tidak diubah, supaya URL yang sudah terindex tidak rusak
+        $desiredSlug = Str::slug($request->slug ?: $request->title);
+        $data['slug'] = $desiredSlug === $article->slug
+            ? $article->slug
+            : SeoSlug::unique(Article::class, $desiredSlug, $article->id);
 
         if ($request->hasFile('featured_image')) {
             // Hapus gambar lama jika ada

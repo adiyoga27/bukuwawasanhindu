@@ -28,7 +28,7 @@
                     <p class="card-title-desc">
                         Silahkan isi data konfigurasi website untuk mempercantik website anda
                     </p>
- <form action="{{ url('admin/configs') }}" method="POST">
+ <form action="{{ url('admin/configs') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
                             <label for="categoryName" class="form-label">Nama Website</label>
@@ -73,6 +73,39 @@
                           <div class="mb-3">
                             <label for="lazada" class="form-label">Lazada Market Place</label>
                             <input type="text" class="form-control" name="lazada" placeholder="Masukkan lazada website" value="{{ $config?->lazada }}">
+                        </div>
+                        <hr>
+                        <h5 class="mb-3">SEO Homepage</h5>
+                        @include('partials.seo-panel', [
+                            'seoId' => 'home_seo',
+                            'mode' => 'page',
+                            'names' => [
+                                'focus' => 'seo_focus_keyword',
+                                'title' => 'seo_meta_title',
+                                'desc' => 'seo_meta_description',
+                            ],
+                            'values' => [
+                                'focus' => $config?->seo_focus_keyword,
+                                'title' => $config?->seo_meta_title,
+                                'desc' => $config?->seo_meta_description,
+                            ],
+                            'titleSource' => 'input[name=name]',
+                            'siteName' => '',
+                            'baseUrl' => url('/') . '/',
+                        ])
+                        <div class="mb-3">
+                            <label for="seo_meta_keywords" class="form-label">Meta keywords</label>
+                            <textarea class="form-control" name="seo_meta_keywords" id="seo_meta_keywords" rows="2"
+                                placeholder="buku Hindu, literatur Hindu, filsafat Hindu, ...">{{ $config?->seo_meta_keywords }}</textarea>
+                            <small class="text-muted">Pisahkan dengan koma.</small>
+                        </div>
+                        <div class="mb-3">
+                            <label for="seo_og_image" class="form-label">Gambar share (Open Graph)</label>
+                            @if ($config?->seo_og_image)
+                                <div class="mb-2"><img src="{{ url('storage/' . $config->seo_og_image) }}" style="max-width:240px" class="rounded border"></div>
+                            @endif
+                            <input type="file" class="form-control" name="seo_og_image" id="seo_og_image" accept="image/*">
+                            <small class="text-muted">Tampil saat link homepage dibagikan ke WhatsApp/Facebook. Ideal 1200×630 px, maks 2MB.</small>
                         </div>
                         <button type="submit" class="btn btn-primary">Simpan</button>   
                     </form>

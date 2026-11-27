@@ -12,7 +12,8 @@ class Article extends Model
     protected $fillable = [
         'title', 'slug', 'content', 'excerpt', 'featured_image', 
         'is_published', 'published_at', 'meta_description', 
-        'meta_keywords', 'meta_title', 'category_id', 'user_id', 'tags'
+        'meta_keywords', 'meta_title', 'category_id', 'user_id', 'tags',
+        'focus_keyword'
     ];
 
     protected $dates = ['published_at'];

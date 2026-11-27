@@ -24,7 +24,10 @@ class Product extends Model
         'shopee',
         'lazada',
         'tiktokshop',
-        'keyword'
+        'keyword',
+        'meta_title',
+        'meta_description',
+        'focus_keyword',
     ];
 
     /**

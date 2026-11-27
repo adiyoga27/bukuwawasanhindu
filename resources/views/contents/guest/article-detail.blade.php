@@ -1,24 +1,53 @@
 
 @extends('layouts.guest')
 @section('css')
-    <title>{{ $article->title }} - Buku Wawasan Hindu</title>
-
-  <meta name="description" content="{{ Str::limit(strip_tags($article->content), 225, '...') }}">
-    <meta name="keywords" content="{{ $article->meta_keywords }}">
-    <meta name="author" content="Buku Wawasan Hindu">
-    <meta name="image" content="{{ url('storage/') }}/{{ $article->featured_image }}">
-    <meta name="title" content="{{ $article->title }} ">
-
-    <meta property="og:title" content="{{ $article->title }} | Buku Wawasan Hindu">
-    <meta property="og:description" content="{{ Str::limit(strip_tags($article->content), 225, '...') }}">
-    <meta property="og:image" content="{{ url('storage/') }}/{{ $article->featured_image }}">
-    <meta property="og:url" content="{{ url('articles/'.$article->slug) }}">
-
-    <!-- Twitter Card Meta Tags -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ $article->title }} | Buku Wawasan Hindu">
-    <meta name="twitter:description" content="{{ Str::limit(strip_tags($article->content), 225, '...') }}">
-    <meta name="twitter:image" content="{{ url('storage/') }}/{{ $article->featured_image }}">
+    @php
+        $artUrl = url('articles/' . $article->slug);
+        $artImage = $article->featured_image ? url('storage/' . $article->featured_image) : url('assets/images/logo.jpg');
+        $artDesc = $article->meta_description ?: ($article->excerpt ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($article->content), ENT_QUOTES | ENT_HTML5, 'UTF-8'))), 160, '...'));
+        $artKeywords = collect([$article->focus_keyword, $article->meta_keywords])
+            ->filter()->flatMap(fn ($k) => explode(',', $k))->map(fn ($k) => trim($k))->filter()->unique()->implode(', ');
+    @endphp
+    @include('partials.seo-meta', [
+        'seoTitle' => $article->meta_title ?: $article->title . ' - Buku Wawasan Hindu',
+        'seoDescription' => $artDesc,
+        'seoKeywords' => $artKeywords,
+        'seoImage' => $artImage,
+        'seoUrl' => $artUrl,
+        'seoType' => 'article',
+        'seoJsonLd' => [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                array_filter([
+                    '@type' => 'Article',
+                    'headline' => \Illuminate\Support\Str::limit($article->meta_title ?: $article->title, 110, ''),
+                    'description' => $artDesc,
+                    'image' => $artImage,
+                    'url' => $artUrl,
+                    'mainEntityOfPage' => $artUrl,
+                    'datePublished' => optional($article->published_at ?? $article->created_at)->toIso8601String(),
+                    'dateModified' => optional($article->updated_at)->toIso8601String(),
+                    'keywords' => $artKeywords ?: null,
+                    'articleSection' => $article->category?->name,
+                    'inLanguage' => 'id-ID',
+                    'author' => ['@type' => 'Organization', 'name' => 'Buku Wawasan Hindu', 'url' => url('/')],
+                    'publisher' => [
+                        '@type' => 'Organization',
+                        'name' => 'Buku Wawasan Hindu',
+                        'logo' => ['@type' => 'ImageObject', 'url' => url('assets/images/logo.jpg')],
+                    ],
+                ]),
+                [
+                    '@type' => 'BreadcrumbList',
+                    'itemListElement' => [
+                        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Beranda', 'item' => url('/')],
+                        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Artikel', 'item' => url('articles')],
+                        ['@type' => 'ListItem', 'position' => 3, 'name' => $article->title, 'item' => $artUrl],
+                    ],
+                ],
+            ],
+        ],
+    ])
 <link rel="icon" href="{{ url('assets/images/favicon.png') }}" type="image/x-icon">
 <link rel="shortcut icon" href="{{ url('assets/images/favicon.png') }}" type="image/x-icon">
         <style>
