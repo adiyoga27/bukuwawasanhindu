@@ -16,9 +16,9 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['today'] ? 'tone-red' : 'tone-green' }}"><i class="bx bx-bug"></i></span><div><b>{{ $stats['today'] }}</b><small>Error hari ini</small></div></div></div>
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-amber"><i class="bx bx-error"></i></span><div><b>{{ $stats['week'] }}</b><small>Error 7 hari terakhir</small></div></div></div>
-        <div class="col-sm-4"><a href="{{ url('admin/logs/errors') }}?level=warning" class="card adm-stat mb-0"><span class="adm-stat-icon tone-slate"><i class="bx bx-info-circle"></i></span><div><b>{{ $stats['warnings'] }}</b><small>Warning</small></div></a></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['today'] ? 'tone-red' : 'tone-green' }}"><i class="bx bx-bug"></i></span><div><b>{{ $stats['today'] }}</b><small>Error hari ini</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-amber"><i class="bx bx-error"></i></span><div><b>{{ $stats['week'] }}</b><small>Error 7 hari terakhir</small></div></div></div>
+        <div class="col-4"><a href="{{ url('admin/logs/errors') }}?level=warning" class="card adm-stat mb-0"><span class="adm-stat-icon tone-slate"><i class="bx bx-info-circle"></i></span><div><b>{{ $stats['warnings'] }}</b><small>Warning</small></div></a></div>
     </div>
 
     @if ($top->isNotEmpty())

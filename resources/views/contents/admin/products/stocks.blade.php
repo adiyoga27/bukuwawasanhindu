@@ -15,9 +15,9 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-book-open"></i></span><div><b>{{ $rows->count() }}</b><small>Judul buku</small></div></div></div>
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-amber"><i class="bx bx-error"></i></span><div><b>{{ $low }}</b><small>Stok menipis (≤ 5)</small></div></div></div>
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-red"><i class="bx bx-package"></i></span><div><b>{{ $out }}</b><small>Stok habis</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-book-open"></i></span><div><b>{{ $rows->count() }}</b><small>Judul buku</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-amber"><i class="bx bx-error"></i></span><div><b>{{ $low }}</b><small>Stok menipis (≤ 5)</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-red"><i class="bx bx-package"></i></span><div><b>{{ $out }}</b><small>Stok habis</small></div></div></div>
     </div>
 
     <div class="card mt-3">

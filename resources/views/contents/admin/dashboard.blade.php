@@ -13,10 +13,10 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/products') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-book-open"></i></span><div><b>{{ $stats['books'] }}</b><small>Buku ({{ $stats['books_active'] }} tampil)</small></div></a></div>
-        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/stocks') }}" class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['out_of_stock'] ? 'tone-red' : 'tone-green' }}"><i class="bx bx-package"></i></span><div><b>{{ $stats['out_of_stock'] }}</b><small>Buku stok habis</small></div></a></div>
-        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/articles') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-violet"><i class="bx bx-news"></i></span><div><b>{{ $stats['articles'] }}</b><small>Artikel{{ $stats['articles_draft'] ? ' (' . $stats['articles_draft'] . ' draf)' : '' }}</small></div></a></div>
-        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/testimonies') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-amber"><i class="bx bx-message-square-dots"></i></span><div><b>{{ $stats['testimonies'] }}</b><small>Testimoni</small></div></a></div>
+        <div class="col-6 col-xl-3"><a href="{{ url('admin/products') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-book-open"></i></span><div><b>{{ $stats['books'] }}</b><small>Buku ({{ $stats['books_active'] }} tampil)</small></div></a></div>
+        <div class="col-6 col-xl-3"><a href="{{ url('admin/stocks') }}" class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['out_of_stock'] ? 'tone-red' : 'tone-green' }}"><i class="bx bx-package"></i></span><div><b>{{ $stats['out_of_stock'] }}</b><small>Buku stok habis</small></div></a></div>
+        <div class="col-6 col-xl-3"><a href="{{ url('admin/articles') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-violet"><i class="bx bx-news"></i></span><div><b>{{ $stats['articles'] }}</b><small>Artikel{{ $stats['articles_draft'] ? ' (' . $stats['articles_draft'] . ' draf)' : '' }}</small></div></a></div>
+        <div class="col-6 col-xl-3"><a href="{{ url('admin/testimonies') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-amber"><i class="bx bx-message-square-dots"></i></span><div><b>{{ $stats['testimonies'] }}</b><small>Testimoni</small></div></a></div>
     </div>
 
     <h2 class="h6 text-muted text-uppercase mt-4 mb-3" style="letter-spacing:.08em">Tombol Pintas</h2>

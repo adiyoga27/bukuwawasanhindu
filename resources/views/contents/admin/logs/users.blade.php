@@ -9,10 +9,10 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-sm-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-green"><i class="bx bx-log-in-circle"></i></span><div><b>{{ $stats['login_24h'] }}</b><small>Login berhasil (24 jam)</small></div></div></div>
-        <div class="col-sm-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['failed_24h'] ? 'tone-red' : 'tone-slate' }}"><i class="bx bx-error-circle"></i></span><div><b>{{ $stats['failed_24h'] }}</b><small>Login gagal (24 jam)</small></div></div></div>
-        <div class="col-sm-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['lockout_24h'] ? 'tone-amber' : 'tone-slate' }}"><i class="bx bx-lock-alt"></i></span><div><b>{{ $stats['lockout_24h'] }}</b><small>Diblokir sementara (24 jam)</small></div></div></div>
-        <div class="col-sm-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-time-five"></i></span><div><b style="font-size:1rem">{{ $stats['last_login']?->created_at?->diffForHumans() ?? '-' }}</b><small>Login terakhir{{ $stats['last_login'] ? ' · ' . $stats['last_login']->ip : '' }}</small></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-green"><i class="bx bx-log-in-circle"></i></span><div><b>{{ $stats['login_24h'] }}</b><small>Login berhasil (24 jam)</small></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['failed_24h'] ? 'tone-red' : 'tone-slate' }}"><i class="bx bx-error-circle"></i></span><div><b>{{ $stats['failed_24h'] }}</b><small>Login gagal (24 jam)</small></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['lockout_24h'] ? 'tone-amber' : 'tone-slate' }}"><i class="bx bx-lock-alt"></i></span><div><b>{{ $stats['lockout_24h'] }}</b><small>Diblokir sementara (24 jam)</small></div></div></div>
+        <div class="col-6 col-xl-3"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-time-five"></i></span><div><b style="font-size:1rem">{{ $stats['last_login']?->created_at?->diffForHumans() ?? '-' }}</b><small>Login terakhir{{ $stats['last_login'] ? ' · ' . $stats['last_login']->ip : '' }}</small></div></div></div>
     </div>
 
     @if ($suspicious->isNotEmpty())

@@ -27,9 +27,9 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-history"></i></span><div><b>{{ $stats['today'] }}</b><small>Perubahan hari ini</small></div></div></div>
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-violet"><i class="bx bx-edit-alt"></i></span><div><b>{{ $stats['week'] }}</b><small>Perubahan 7 hari terakhir</small></div></div></div>
-        <div class="col-sm-4"><a href="{{ url('admin/logs/audit') }}?action=deleted" class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['deleted_week'] ? 'tone-red' : 'tone-slate' }}"><i class="bx bx-trash"></i></span><div><b>{{ $stats['deleted_week'] }}</b><small>Data dihapus (7 hari)</small></div></a></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-history"></i></span><div><b>{{ $stats['today'] }}</b><small>Perubahan hari ini</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-violet"><i class="bx bx-edit-alt"></i></span><div><b>{{ $stats['week'] }}</b><small>Perubahan 7 hari terakhir</small></div></div></div>
+        <div class="col-4"><a href="{{ url('admin/logs/audit') }}?action=deleted" class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['deleted_week'] ? 'tone-red' : 'tone-slate' }}"><i class="bx bx-trash"></i></span><div><b>{{ $stats['deleted_week'] }}</b><small>Data dihapus (7 hari)</small></div></a></div>
     </div>
 
     <div class="card mt-3">

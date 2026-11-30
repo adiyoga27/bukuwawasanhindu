@@ -20,9 +20,9 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-green"><i class="bx bx-down-arrow-alt"></i></span><div><b>{{ $totalIn }}</b><small>Total masuk</small></div></div></div>
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-red"><i class="bx bx-up-arrow-alt"></i></span><div><b>{{ $totalOut }}</b><small>Total keluar</small></div></div></div>
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $current <= 0 ? 'tone-red' : 'tone-blue' }}"><i class="bx bx-package"></i></span><div><b>{{ $current }}</b><small>Stok sekarang</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-green"><i class="bx bx-down-arrow-alt"></i></span><div><b>{{ $totalIn }}</b><small>Total masuk</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-red"><i class="bx bx-up-arrow-alt"></i></span><div><b>{{ $totalOut }}</b><small>Total keluar</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon {{ $current <= 0 ? 'tone-red' : 'tone-blue' }}"><i class="bx bx-package"></i></span><div><b>{{ $current }}</b><small>Stok sekarang</small></div></div></div>
     </div>
 
     <div class="card mt-3">

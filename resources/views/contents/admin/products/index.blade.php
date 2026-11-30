@@ -21,9 +21,9 @@
     </div>
 
     <div class="row g-3">
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-book-open"></i></span><div><b>{{ $datas->count() }}</b><small>Total buku</small></div></div></div>
-        <div class="col-sm-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-green"><i class="bx bx-show"></i></span><div><b>{{ $countActive }}</b><small>Tampil di website</small></div></div></div>
-        <div class="col-sm-4"><a href="{{ url('admin/stocks') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-red"><i class="bx bx-package"></i></span><div><b>{{ $countOut }}</b><small>Stok habis &rarr; atur stok</small></div></a></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-book-open"></i></span><div><b>{{ $datas->count() }}</b><small>Total buku</small></div></div></div>
+        <div class="col-4"><div class="card adm-stat mb-0"><span class="adm-stat-icon tone-green"><i class="bx bx-show"></i></span><div><b>{{ $countActive }}</b><small>Tampil di website</small></div></div></div>
+        <div class="col-4"><a href="{{ url('admin/stocks') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-red"><i class="bx bx-package"></i></span><div><b>{{ $countOut }}</b><small>Stok habis &rarr; atur stok</small></div></a></div>
     </div>
 
     <div class="card mt-3">
