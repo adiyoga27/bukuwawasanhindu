@@ -14,8 +14,7 @@ class ArticleController extends Controller
 {
    public function index()
     {
-        $datas = Article::with('category', 'user')
-            ->paginate(10);
+        $datas = Article::with('category', 'user')->orderByDesc('id')->get();
             $categories = CategoryArticle::get();
 
         return view('contents.admin.articles.index', compact('datas', 'categories'));
@@ -113,9 +112,6 @@ class ArticleController extends Controller
 
         $article->update($data);
 
-        if ($request->has('tags')) {
-            $article->tags()->sync($request->tags);
-        }
 
         return redirect()->back()
             ->with('success', 'Artikel berhasil diperbarui!');
@@ -127,10 +123,9 @@ class ArticleController extends Controller
             Storage::disk('public')->delete($article->featured_image);
         }
 
-        $article->tags()->detach();
         $article->delete();
 
-        return redirect()->route('articles.index')
+        return redirect()->back()
             ->with('success', 'Artikel berhasil dihapus!');
     }
 

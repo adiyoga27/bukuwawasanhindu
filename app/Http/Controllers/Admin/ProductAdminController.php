@@ -6,191 +6,187 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductGallery;
+use App\Support\AdminError;
+use App\Support\HtmlSanitizer;
+use App\Support\UploadFailed;
 use App\Support\SeoSlug;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductAdminController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(Request $request)
+    public function index()
     {
+        $datas = Product::with('category')
+            ->withCount('galleries')
+            ->withSum('stocks as total_in', 'in')
+            ->withSum('stocks as total_out', 'out')
+            ->orderBy('id', 'DESC')
+            ->get();
 
-        $categories = Category::orderBy('name', 'ASC')->get();
-        $datas = Product::orderBy('id', 'DESC')->get();
-        return view('contents.admin.products.index', compact('categories', 'datas'));
+        return view('contents.admin.products.index', compact('datas'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('contents.admin.products.form', [
+            'product' => new Product(['is_active' => true, 'rating' => 5]),
+            'categories' => Category::orderBy('name')->get(),
+        ]);
     }
-
-    /**
-     * Store a newly created resource in storage.
-     */
 
     public function store(ProductRequest $request)
     {
+        $path = null;
+        $galleryPaths = [];
         try {
+            $data = $this->payload($request);
+            $path = $request->file('thumbnail')->store('products', 'public') ?: throw new UploadFailed();
+            $data['thumbnail'] = $path;
+            $data['slug'] = SeoSlug::unique(Product::class, $request->input('slug') ?: $request->input('title'));
 
-            // slug dari input SEO (jika diisi), kalau kosong dari judul
-            $slug = SeoSlug::unique(Product::class, $request->slug ?: $request->title);
-
-            Product::create([
-                'title'       => $request->title,
-                'author'      => $request->author,
-                'page_count'  => $request->page_count ?: null,
-                'description' => $request->description,
-                'category_id' => $request->category_id,
-                'price'       => $request->price,
-                'discount'    => $request->discount,
-                'rating'      => $request->rating,
-                'lazada'      => $request->lazada,
-                'tokopedia'   => $request->tokopedia,
-                'shopee'      => $request->shopee,
-                'tiktokshop'      => $request->tiktokshop,
-                'keyword'     => $request->keyword,
-                'meta_title'       => $request->meta_title,
-                'meta_description' => $request->meta_description,
-                'focus_keyword'    => $request->focus_keyword,
-                'thumbnail'   => $request->file('thumbnail')
-                    ? $request->file('thumbnail')->store('products', 'public')
-                    : null,
-                'is_active'   => $request->boolean('is_active'),
-                'slug'        => $slug,
-            ]);
-
-            // Kalau requestnya via AJAX (expects JSON)
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Produk berhasil ditambahkan!',
-                ]);
+            foreach ((array) $request->file('gallery', []) as $image) {
+                $galleryPaths[] = $image->store('products-gallery', 'public') ?: throw new UploadFailed();
             }
 
-            // Kalau request normal (via form biasa)
-            return redirect('admin/products')->with('success', 'Produk berhasil ditambahkan.');
-        } catch (\Throwable $th) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Gagal menambahkan produk: ' . $th->getMessage(),
-                ], 500);
-            }
+            $product = DB::transaction(function () use ($data, $galleryPaths) {
+                $product = Product::create($data);
+                foreach ($galleryPaths as $gp) {
+                    ProductGallery::create(['product_id' => $product->id, 'image_path' => $gp]);
+                }
 
-            return redirect()->back()->with('error', 'Gagal menambahkan produk: ' . $th->getMessage());
+                return $product;
+            });
+        } catch (\Throwable $e) {
+            Storage::disk('public')->delete(array_filter([$path, ...$galleryPaths]));
+            $msg = AdminError::message($e, 'menyimpan buku', ['title' => $request->input('title')]) . ' Isian Anda masih ada, foto sampul' . ($galleryPaths || $request->hasFile('gallery') ? ' dan galeri' : '') . ' perlu dipilih ulang.';
+
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'status' => false, 'message' => $msg], 500)
+                : back()->withInput()->with('error', $msg);
         }
+
+        $msg = 'Buku "' . $product->title . '" berhasil ditambahkan'
+            . ($galleryPaths ? ' beserta ' . count($galleryPaths) . ' foto galeri' : '')
+            . ($product->is_active ? ' dan sudah tampil di website.' : ' (disembunyikan dari website).');
+
+        // kompatibel dengan tab lama (form modal/AJAX) yang masih terbuka
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'status' => true, 'message' => $msg]);
+        }
+
+        if ($request->input('after') === 'new') {
+            return redirect('admin/products/create')->with('success', $msg . ' Silakan isi buku berikutnya.');
+        }
+
+        return redirect('admin/products')->with('success', $msg);
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(string $id)
     {
-        //
+        return redirect('admin/products/' . $id . '/edit');
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $product = Product::find($id);
-        if (!$product) {
-            return response()->json(['success' => false], 404);
-        }
-        return response()->json(['success' => true, 'data' => $product]);
-    }
+        if (request()->expectsJson()) {
+            $product = Product::find($id);
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        $request->validate([
-            'title' => 'required|string|max:255',
-            'author' => 'required|string|max:255',
-            'page_count' => 'nullable|integer|min:1|max:100000',
-            'description' => 'nullable|string',
-            'category_id' => 'required|exists:categories,id',
-            'price' => 'required|numeric|min:0',
-            'rating' => 'required|numeric|min:0',
-            'discount' => 'nullable|numeric|min:0',
-            'thumbnail' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
-            'is_active' => 'boolean',
-            'tokopedia' => 'string',
-            'lazada' => 'string',
-            'shopee' => 'string',
-            'tiktokshop' => 'string',
-            
-            'keyword' => 'string|nullable',
-            'slug' => 'nullable|string|max:255',
-            'meta_title' => 'nullable|string|max:255',
-            'meta_description' => 'nullable|string|max:500',
-            'focus_keyword' => 'nullable|string|max:255',
+            return $product
+                ? response()->json(['success' => true, 'data' => $product])
+                : response()->json(['success' => false, 'message' => 'Buku tidak ditemukan.'], 404);
+        }
+
+        return view('contents.admin.products.form', [
+            'product' => Product::with('galleries')->findOrFail($id),
+            'categories' => Category::orderBy('name')->get(),
         ]);
-        try {
-            $product = Product::where('id', $id)->firstOrFail();
-
-            // Pertahankan slug lama bila tidak diubah, supaya URL yang sudah terindex Google tidak rusak
-            $desiredSlug = Str::slug($request->slug ?: $request->title);
-            $slug = $desiredSlug === $product->slug
-                ? $product->slug
-                : SeoSlug::unique(Product::class, $desiredSlug, $product->id);
-
-            $product->update([
-                'title' => $request->title,
-                'author' => $request->author,
-                'page_count' => $request->page_count ?: null,
-                'description' => $request->description,
-                'category_id' => $request->category_id,
-                'price' => $request->price,
-                'rating' => $request->rating,
-                'tokopedia' => $request->tokopedia,
-                'shopee' => $request->shopee,
-                'lazada' => $request->lazada,
-                'keyword' => $request->keyword,
-                'tiktokshop'      => $request->tiktokshop,
-                'meta_title' => $request->meta_title,
-                'meta_description' => $request->meta_description,
-                'focus_keyword' => $request->focus_keyword,
-
-                'discount' => $request->discount,
-                'thumbnail' => $request->file('thumbnail') ? $request->file('thumbnail')->store('products', 'public') : $product->thumbnail,
-                'is_active' => $request->is_active ? true : false,
-                'slug' => $slug,
-            ]);
-            // return redirect('admin/products')->with('success', 'Product updated successfully.');
-            return response()->json([
-                'status' => true,
-                'message' => "Product updated successfully"
-            ]);
-        } catch (\Throwable $th) {
-             return response()->json([
-                'status' => false,
-                'message' => 'Failed to update product: ' . $th->getMessage()
-            ]);
-            // return redirect()->back()->with('error', 'Failed to update product: ' . $th->getMessage());
-        }
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    public function update(ProductRequest $request, string $id)
+    {
+        $product = Product::findOrFail($id);
+        $newPath = null;
+        $oldPath = $product->thumbnail;
+
+        try {
+            $data = $this->payload($request);
+
+            // Slug lama dipertahankan bila tidak diubah, agar URL yang sudah terindex Google tidak rusak
+            $desired = Str::slug($request->input('slug') ?: $request->input('title'));
+            $data['slug'] = $desired === $product->slug
+                ? $product->slug
+                : SeoSlug::unique(Product::class, $desired, $product->id);
+
+            if ($request->hasFile('thumbnail')) {
+                $newPath = $request->file('thumbnail')->store('products', 'public') ?: throw new UploadFailed();
+                $data['thumbnail'] = $newPath;
+            }
+
+            $product->update($data);
+        } catch (\Throwable $e) {
+            if ($newPath) {
+                Storage::disk('public')->delete($newPath);
+            }
+            $msg = AdminError::message($e, 'menyimpan perubahan buku', ['id' => $id]) . ' Isian Anda masih ada.';
+
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'status' => false, 'message' => $msg], 500)
+                : back()->withInput()->with('error', $msg);
+        }
+
+        // hapus sampul lama setelah sampul baru tersimpan
+        if ($newPath && $oldPath && $oldPath !== $newPath && str_starts_with($oldPath, 'products/')) {
+            Storage::disk('public')->delete($oldPath);
+        }
+
+        $msg = 'Perubahan buku "' . $product->title . '" berhasil disimpan.';
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'status' => true, 'message' => $msg]);
+        }
+
+        return redirect('admin/products')->with('success', $msg);
+    }
+
     public function destroy(string $id)
     {
+        $product = Product::findOrFail($id);
         try {
-            $product = Product::findOrFail($id);
-            $product->delete();
-            return redirect('admin/products')->with('success', 'Product deleted successfully.');
-        } catch (\Throwable $th) {
-            return redirect()->back()->with('error', 'Failed to delete product: ' . $th->getMessage());
+            $product->delete(); // soft delete, data masih bisa dipulihkan dari database
+        } catch (\Throwable $e) {
+            return back()->with('error', AdminError::message($e, 'menghapus buku "' . $product->title . '"', ['id' => $id]));
         }
+
+        return redirect('admin/products')->with('success', 'Buku "' . $product->title . '" berhasil dihapus.');
+    }
+
+    /**
+     * Data yang boleh disimpan (hanya dari input yang sudah tervalidasi).
+     */
+    private function payload(ProductRequest $request): array
+    {
+        $v = $request->validated();
+
+        return [
+            'title' => strip_tags($v['title']),
+            'author' => strip_tags($v['author']),
+            'page_count' => $v['page_count'] ?? null,
+            'category_id' => (int) $v['category_id'],
+            'price' => (int) $v['price'],
+            'discount' => (int) ($v['discount'] ?? 0),
+            'rating' => round((float) $v['rating'], 1),
+            'description' => HtmlSanitizer::clean($v['description'] ?? ''),
+            'is_active' => (bool) $v['is_active'],
+            'shopee' => $v['shopee'] ?? null,
+            'tokopedia' => $v['tokopedia'] ?? null,
+            'lazada' => $v['lazada'] ?? null,
+            'tiktokshop' => $v['tiktokshop'] ?? null,
+            'keyword' => $v['keyword'] ?? null,
+            'meta_title' => isset($v['meta_title']) ? strip_tags($v['meta_title']) : null,
+            'meta_description' => isset($v['meta_description']) ? strip_tags($v['meta_description']) : null,
+            'focus_keyword' => isset($v['focus_keyword']) ? strip_tags($v['focus_keyword']) : null,
+        ];
     }
 }

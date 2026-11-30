@@ -12,76 +12,70 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
-        $books = Product::with('category'); // eager load category
+        $category = $request->filled('category')
+            ? Category::where('slug', $request->query('category'))->first()
+            : null;
 
-        // ✅ Filter kategori berdasarkan slug
-        if ($request->filled('category')) {
-            $categorySlug = $request->query('category');
-            $books->whereHas('category', function ($q) use ($categorySlug) {
-                $q->where('slug', $categorySlug);
+        return $this->listing($request, $category);
+    }
+
+    public function showByCategory(Request $request, $slug)
+    {
+        return $this->listing($request, Category::where('slug', $slug)->firstOrFail());
+    }
+
+    /**
+     * Daftar buku (semua / per kategori) dengan pencarian, urutan & halaman.
+     */
+    private function listing(Request $request, ?Category $category)
+    {
+        $books = Product::with('category')->where('is_active', true);
+
+        if ($category) {
+            $books->where('category_id', $category->id);
+        }
+
+        $keyword = trim((string) $request->query('search', ''));
+        if ($keyword !== '') {
+            $books->where(function ($q) use ($keyword) {
+                $q->where('title', 'like', "%{$keyword}%")
+                    ->orWhere('author', 'like', "%{$keyword}%")
+                    ->orWhere('keyword', 'like', "%{$keyword}%")
+                    ->orWhere('description', 'like', "%{$keyword}%");
             });
         }
 
-if ($request->filled('search')) {
-    $keyword = $request->query('search');
-    $books->where(function($q) use ($keyword) {
-        $q->where('title', 'like', "%{$keyword}%")
-          ->orWhere('description', 'like', "%{$keyword}%");
-    });
-}
-
-        // ✅ Sorting berdasarkan query string ?sort=...
-        if ($request->filled('sort')) {
-            switch ($request->sort) {
-                case 'price_asc':
-                    $books->orderBy('price', 'asc')
-                        ->orderBy('discount', 'asc'); // tambahin orderBy kedua
-                    break;
-
-                case 'price_desc':
-                    $books->orderBy('price', 'desc')
-                        ->orderBy('discount', 'desc');
-                    break;
-
-                case 'discount_asc':
-                    $books->orderBy('discount', 'asc')
-                        ->orderBy('price', 'asc');
-                    break;
-
-                case 'discount_desc':
-                    $books->orderBy('discount', 'desc')
-                        ->orderBy('price', 'desc');
-                    break;
-
-                case 'rating':
-                    $books->orderBy('stars', 'desc');
-                    break;
-            }
-        } else {
-            // ✅ Default order by terbaru
-            $books->orderBy('id', 'DESC');
+        // Harga akhir = harga promo (discount) bila ada, selain itu harga normal
+        $finalPrice = 'CASE WHEN discount > 0 THEN discount ELSE price END';
+        switch ($request->query('sort')) {
+            case 'price_asc':
+                $books->orderByRaw("$finalPrice ASC");
+                break;
+            case 'price_desc':
+                $books->orderByRaw("$finalPrice DESC");
+                break;
+            case 'promo':
+                $books->orderByRaw('CASE WHEN discount > 0 AND discount < price THEN 0 ELSE 1 END')
+                    ->orderByRaw('CASE WHEN discount > 0 AND price > 0 THEN (price - discount) / price ELSE 0 END DESC');
+                break;
+            case 'rating':
+                $books->orderByDesc('rating');
+                break;
+            case 'title':
+                $books->orderBy('title');
+                break;
         }
+        $books->orderByDesc('id');
 
-        // ✅ Pagination
-        $books = $books->paginate(30)->withQueryString();
-
-        // ✅ Ambil konfigurasi & kategori
-        $configs = Website::first();
-        $categories = Category::orderBy('name', 'ASC')->get();
-
-        return view('contents.guest.book', compact('categories', 'books', 'configs'));
-    }
-
-
-    public function showByCategory($slug)
-    {
+        $books = $books->paginate(24)->withQueryString();
 
         $configs = Website::first();
-        $categories = Category::orderBy('name', 'ASC')->get();
-        $category = Category::where('slug', $slug)->firstOrFail();
-        $books = $category->products()->get();
+        $categories = Category::withCount(['products' => fn ($q) => $q->where('is_active', true)])
+            ->orderBy('name', 'ASC')
+            ->get();
+        $totalBooks = Product::where('is_active', true)->count();
 
-        return view('contents.guest.book', compact('category', 'books', 'categories', 'configs'));
+        return view('contents.guest.book', compact('categories', 'category', 'books', 'configs', 'keyword', 'totalBooks'));
     }
 
     public function show($slug)

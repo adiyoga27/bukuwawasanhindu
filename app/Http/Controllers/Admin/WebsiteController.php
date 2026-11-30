@@ -83,16 +83,18 @@ class WebsiteController extends Controller
         return redirect()->back()->with('success', 'Berhasil merubah Website');
     }
 
-    public function uploadImage(Request $request){
-        if ($request->hasFile('file')) {
-        $file = $request->file('file');
-        $path = $file->store('uploads/images', 'public');
-
-        return response()->json([
-            'location' => asset('storage/' . $path)
+    public function uploadImage(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+        ], [
+            'file.image' => 'File harus berupa gambar.',
+            'file.mimes' => 'Format gambar harus JPG, PNG, WEBP, atau GIF.',
+            'file.max' => 'Ukuran gambar maksimal 4 MB.',
         ]);
-    }
+        $file = $request->file('file');
+        $path = $file->storeAs('uploads/images', \Illuminate\Support\Str::random(40) . '.' . strtolower($file->extension()), 'public');
 
-    return response()->json(['error' => 'Tidak ada file yang dikirim'], 400);
+        return response()->json(['location' => asset('storage/' . $path)]);
     }
 }

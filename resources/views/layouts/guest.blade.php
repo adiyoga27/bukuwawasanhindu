@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 
 <head>
     <meta charset="UTF-8">
@@ -390,7 +390,7 @@
             position: fixed;
             /* width: 60px; */
             /* height: 60px; */
-            bottom: 200px;
+            bottom: calc(20px + env(safe-area-inset-bottom));
             right: 20px;
             background-color: #25d366;
             color: white;
@@ -411,70 +411,35 @@
             background-color: #1ebc59;
         }
 
+        .whatsapp-float img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+
         .whatsapp-icon {
             margin-top: 2px;
         }
+
+        @media (max-width: 576px) {
+            .whatsapp-float {
+                right: 12px;
+                bottom: calc(12px + env(safe-area-inset-bottom));
+            }
+
+            .whatsapp-float img {
+                width: 150px;
+            }
+        }
+
     </style>
 
+    <link rel="stylesheet" href="{{ url('assets/css/header.css') }}?v={{ filemtime(public_path('assets/css/header.css')) }}">
     @yield('css')
 </head>
 
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
-        <div class="container">
-            <a class="navbar-brand" href="/">
-                <i class="fas fa-book-open me-2"></i>Buku Wawasan Hindu
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Beranda</a> </li>
-                    <li class="nav-item"><a class="nav-link {{ request()->is('about') ? 'active' : '' }}" href="{{ url('about') }}" >Tentang Kami</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->is('book') ? 'active' : '' }}" href="{{ url('book') }}">Buku Hindu</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->is('testimoni') ? 'active' : '' }}" href="{{ url('testimoni') }}">Testimoni</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->is('how-to-purchase') ? 'active' : '' }}" href="{{ url('how-to-purchase') }}">Cara Pembelian</a></li>
-
-                    <!-- Marketplace Dropdown -->
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="marketplaceDropdown" role="button"
-                            data-bs-toggle="dropdown" aria-expanded="false">
-                            Marketplace
-                        </a>
-                        <ul class="dropdown-menu" aria-labelledby="marketplaceDropdown">
-                            <li>
-                                <a class="dropdown-item d-flex align-items-center" href="{{ $configs->shopee }}"
-                                    target="_blank">
-                                    <img src="{{ url('assets/images/shopee.svg') }}" alt="Shopee" width="20"
-                                        class="marketplace-logo">&nbsp; Shopee
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item d-flex align-items-center" href="{{ $configs->tokopedia }}"
-                                    target="_blank">
-                                    <img width="20" src="{{ url('assets/images/tokopedia.svg') }}" alt="Tokopedia"
-                                        class="marketplace-logo"> &nbsp; Tokopedia
-                                </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item d-flex align-items-center" href="{{ $configs->lazada }}"
-                                    target="_blank">
-                                    <img width="20" src="{{ url('assets/images/lazada.webp') }}" alt="Tokopedia"
-                                        class="marketplace-logo"> &nbsp; Lazada
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                    <li class="nav-item"><a class="nav-link {{ request()->is('articles') ? 'active' : '' }}" href="{{ url('articles') }}">Artikel</a></li>
-                    <li class="nav-item"><a class="nav-link {{ request()->is('contact') ? 'active' : '' }}" href="{{ url('contact') }}">Kontak Kami</a></li>
-                </ul>
-            </div>
-        </div>
-    </nav>
+    @include('partials.site-header')
     @yield('content')
 
     <!-- Footer -->
@@ -533,9 +498,9 @@
         </div>
     </footer>
     <!-- Floating WhatsApp Button -->
-    <a href="https://wa.me/{{ $configs->phone }}" class="whatsapp-float" target="_blank">
+    <a href="https://wa.me/{{ $configs->phone }}" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Chat WhatsApp">
         {{-- <i class="fab fa-whatsapp"></i> --}}
-        <img src="{{ url('assets/images/whatsapp.png') }}" width="200px">
+        <img src="{{ url('assets/images/whatsapp.png') }}" width="200" alt="Chat via WhatsApp">
     </a>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

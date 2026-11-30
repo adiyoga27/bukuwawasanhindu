@@ -7,6 +7,7 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\CategoryArticle;
 use App\Models\Product;
+use App\Models\Quote;
 use App\Models\Testimoni;
 use App\Models\Website;
 use Illuminate\Http\Request;
@@ -15,14 +16,22 @@ class PageController extends Controller
 {
     public function index()
     {
-        $categories  = Category::orderBy('name', 'ASC')->get();
-        $books = Product::take(8)->orderBy('id', 'DESC')
-            ->get();
-        $featuredBooks = Product::take(3)->orderBy('id', 'DESC')
-            ->get();
-            $articles = Article::with('category')->take(10)->orderBy('id', 'DESC')->get();
-            $configs = Website::first();
-        return view('contents.guest.home', compact('categories', 'books','featuredBooks','articles','configs'));
+        $categories = Category::withCount('products')->orderBy('name', 'ASC')->get();
+        $books = Product::with('category')->where('is_active', true)->orderBy('id', 'DESC')->take(8)->get();
+        $featuredBooks = $books->take(3);
+        $articles = Article::with('category')->where('is_published', true)->orderBy('id', 'DESC')->take(6)->get();
+        $quotes = Quote::active()->ordered()->take(10)->get();
+        $testimonies = Testimoni::latest()->take(6)->get();
+        $stats = [
+            'books' => Product::where('is_active', true)->count(),
+            'categories' => $categories->count(),
+            'articles' => Article::where('is_published', true)->count(),
+        ];
+        $configs = Website::first();
+
+        return view('contents.guest.home', compact(
+            'categories', 'books', 'featuredBooks', 'articles', 'configs', 'quotes', 'testimonies', 'stats'
+        ));
     }
 
     public function contact(){
@@ -38,8 +47,13 @@ class PageController extends Controller
          return view('contents.guest.how-to-purchase', compact('configs'));
     }public function testimoni(){
         $configs = Website::first();
-        $testimonies = Testimoni::paginate(10);
-         return view('contents.guest.testimoni', compact('configs','testimonies'));
+        $testimonies = Testimoni::latest('id')->paginate(9);
+        $stats = [
+            'total' => Testimoni::count(),
+            'avg' => round((float) Testimoni::avg('rating'), 1),
+        ];
+
+        return view('contents.guest.testimoni', compact('configs', 'testimonies', 'stats'));
     }
     public function articles(){
         $articles = Article::paginate(10);

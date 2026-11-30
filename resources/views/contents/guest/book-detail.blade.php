@@ -236,7 +236,7 @@
             ['url' => $book->tokopedia, 'name' => 'Tokopedia', 'logo' => 'tokopedia.svg'],
             ['url' => $book->lazada, 'name' => 'Lazada', 'logo' => 'lazada.webp'],
             ['url' => $book->tiktokshop, 'name' => 'TikTok Shop', 'logo' => 'tiktok.webp'],
-        ])->filter(fn ($m) => filled($m['url']) && $m['url'] !== '-');
+        ])->filter(fn ($m) => is_string($m['url']) && preg_match('#^https?://#i', trim($m['url'])));
 
         $shareUrl = url('product/' . $book->slug);
         $rupiah = fn ($v) => 'Rp' . number_format((float) $v, 0, ',', '.');

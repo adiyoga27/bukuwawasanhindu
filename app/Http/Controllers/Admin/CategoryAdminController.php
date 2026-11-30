@@ -15,7 +15,7 @@ class CategoryAdminController extends Controller
     {
 
      
-        $datas = Category::all();
+        $datas = Category::withCount('products')->orderBy('name')->get();
 
         
         // Logic to display categories

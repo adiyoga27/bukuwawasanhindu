@@ -11,7 +11,7 @@ class CategoryArticleController extends Controller
 {
      public function index()
     {
-        $datas = CategoryArticle::paginate();
+        $datas = CategoryArticle::withCount('articles')->orderBy('name')->get();
         return view('contents.admin.articles.categories.index', compact('datas'));
     }
 
@@ -47,9 +47,9 @@ class CategoryArticleController extends Controller
         return back()->with('success', 'Kategori berhasil diperbarui!');
     }
 
-    public function destroy(CategoryArticle $category)
+    public function destroy($id)
     {
-        $category->delete();
+        CategoryArticle::findOrFail($id)->delete();
         return back()->with('success', 'Kategori berhasil dihapus!');
     }
 }

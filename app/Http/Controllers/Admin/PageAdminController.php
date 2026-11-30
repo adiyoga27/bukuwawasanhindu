@@ -19,8 +19,25 @@ class PageAdminController extends Controller
 
     public function index()
     {
+        $products = \App\Models\Product::withSum('stocks as total_in', 'in')
+            ->withSum('stocks as total_out', 'out')
+            ->get()
+            ->each(fn ($p) => $p->current_stock = (int) $p->total_in - (int) $p->total_out);
+
         return view('contents.admin.dashboard', [
-            'propertyId' => config('analytics.property_id')
+            'propertyId' => config('analytics.property_id'),
+            'stats' => [
+                'books' => $products->count(),
+                'books_active' => $products->where('is_active', true)->count(),
+                'out_of_stock' => $products->where('current_stock', '<=', 0)->count(),
+                'articles' => \App\Models\Article::count(),
+                'articles_draft' => \App\Models\Article::where('is_published', false)->count(),
+                'testimonies' => \App\Models\Testimoni::count(),
+                'quotes' => \App\Models\Quote::where('is_active', true)->count(),
+            ],
+            'lowStock' => $products->sortBy('current_stock')->filter(fn ($p) => $p->current_stock <= 5)->take(6),
+            'latestBooks' => $products->sortByDesc('id')->take(5),
+            'seoMissing' => $products->filter(fn ($p) => blank($p->meta_description) || blank($p->focus_keyword))->count(),
         ]);
     }
 

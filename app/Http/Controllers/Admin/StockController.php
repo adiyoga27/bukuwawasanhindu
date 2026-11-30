@@ -14,8 +14,10 @@ class StockController extends Controller
      */
     public function index()
     {
-        $products = Product::withSum('stocks as total_in', 'in')
+        $products = Product::with('category')
+                    ->withSum('stocks as total_in', 'in')
                     ->withSum('stocks as total_out', 'out')
+                    ->orderBy('title')
                     ->get();
         
         return view('contents.admin.products.stocks', compact( 'products'));
@@ -37,7 +39,7 @@ class StockController extends Controller
         $request->validate([
         'product_id' => 'required|exists:products,id',
         'adjustment_type' => 'required|in:in,out',
-        'quantity' => 'required|integer|min:1',
+        'quantity' => 'required|integer|min:1|max:100000',
         'description' => 'nullable|string',
         'reference' => 'nullable|string'
     ]);
@@ -59,7 +61,7 @@ class StockController extends Controller
     Stock::create($stockData);
 
     return redirect()->back()
-        ->with('success', 'Stock adjustment recorded successfully.');
+        ->with('success', 'Perubahan stok berhasil dicatat.');
     }
 
     /**
@@ -67,8 +69,17 @@ class StockController extends Controller
      */
     public function show(Request $request, $id)
     {
-        $product = Product::where('id', $id)->first();
-        $stocks = $product->stocks()->latest()->get();
+        $product = Product::findOrFail($id);
+        // hitung saldo berjalan dari transaksi terlama, lalu tampilkan terbaru di atas
+        $balance = 0;
+        $stocks = $product->stocks()->orderBy('created_at')->orderBy('id')->get()
+            ->map(function ($s) use (&$balance) {
+                $balance += $s->in - $s->out;
+                $s->balance = $balance;
+                return $s;
+            })
+            ->reverse()
+            ->values();
         return view('contents.admin.products.stock-details', compact('product', 'stocks'));
     }
 

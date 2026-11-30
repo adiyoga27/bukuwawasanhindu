@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\Admin\WebsiteController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -8,4 +7,4 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-   Route::post('upload-image', [WebsiteController::class, 'uploadImage']);
+// upload-image dipindah ke routes/web.php (admin/upload-image, wajib login admin)

@@ -1,187 +1,122 @@
 @extends('layouts.admin')
+@section('title', 'Testimoni')
 @section('content')
-    <!-- start page title -->
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 class="mb-sm-0 font-size-18">Testimoni</h4>
-
-                <div class="page-title-right">
-                    <ol class="breadcrumb m-0">
-                        <li class="breadcrumb-item"><a href="javascript: void(0);">Kategori</a></li>
-                        <li class="breadcrumb-item active">List Testimoni</li>
-                    </ol>
-                </div>
-
-            </div>
+    <div class="adm-page-head">
+        <div>
+            <h1>Testimoni</h1>
+            <p>Ulasan dari pembeli. Testimoni terbaru tampil di homepage dan halaman Testimoni untuk meningkatkan kepercayaan.</p>
+        </div>
+        <div class="adm-page-actions">
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFormModal">
+                <i class="bx bx-plus"></i> Tambah Testimoni
+            </button>
         </div>
     </div>
-    <!-- end page title -->
 
-
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-
-                    <h4 class="card-title">Testimoni</h4>
-                    <p class="card-title-desc">
-                        Silahkan isi data Testimoni pada form di bawah ini. Data yang sudah diisi akan ditampilkan pada tabel di bawahnya.
-                    </p>
-
-                    <table id="datatable-buttons" class="table table-bordered dt-responsive nowrap w-100">
-                        <thead>
-                            <tr>
-                                <th>Nama</th>
-                                <th>Posisi</th>
-                                <th>Message</th>
-                                <th>Aksi</th>
-                              
-                            </tr>
-                        </thead>
-
-
-                        <tbody>
-                            @foreach ($datas as $item)
-                            <tr>
-                                <td>{{ $item->name }}</td>
-                                <td>{{ $item->role }}</td>
-                                <td>{{ $item->message }}</td>
-                              
-                                <td>
-                                    <a href="#" class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#editFormModal{{ $item->id }}">
-                                        <i class="fas fa-edit"></i> Edit
-                                    </a>
-                                    <!-- Edit Form Modal -->
-                                    <div class="modal fade" id="editFormModal{{ $item->id }}" tabindex="-1" aria-labelledby="editFormModalLabel{{ $item->id }}" aria-hidden="true">
-                                        <div class="modal-dialog">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title" id="editFormModalLabel{{ $item->id }}">Edit Testimoni</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <form action="{{ url('admin/testimonies/'.$item->id) }}" method="POST" enctype="multipart/form-data">
-                                                        @csrf
-                                                        @method('PUT')
-                                                        
-                                                        
-                                                        <div class="mb-3">
-                                                            <label for="categoryName" class="form-label">Nama </label>
-                                                            <input type="text" class="form-control" name="name" id="categoryName" value="{{ $item->name }}" placeholder="Masukkan nama testimoni">
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label for="categoryName" class="form-label">Posisi </label>
-                                                            <input type="text" class="form-control" name="role" id="categoryName" value="{{ $item->role }}" placeholder="Masukkan posisi yang testimoni">
-                                                        </div>
-                                                        <div class="mb-3">
-                                                            <label for="categoryName" class="form-label">Message </label>
-                                                            <textarea type="text" class="form-control" name="message" id="message" >{{ $item->message }}</textarea>
-                                                        </div>
-                                                           <div class="mb-3">
-                            <label for="categoryName" class="form-label">Rating </label>
-                            <input type="text" class="form-control" name="rating" id="rating" placeholder="Masukkan jumlah bintang (1-5)" value="{{ $item->rating }}" min="1" max="5">
-                            <p class="text-muted">Masukkan angka antara 1 hingga 5.</p>
-                        </div>
-                        <div>
-                            <img src="{{ asset('storage/'.$item->photo) }}" alt="Photo" style="max-width: 200px; max-height: 200px;">
-                        </div>
-                                                        <div class="mb-3">
-                                                            <label for="categoryName" class="form-label">Photo Profile </label>
-                                                            <input type="file" class="form-control" name="photo" id="photo" >
-                                                        </div>
-                                                        <button type="submit" class="btn btn-primary">Simpan</button>   
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <!-- End Edit Form Modal -->
-
-
-                                  
-                                    <form action="{{ url('admin/testimonies/'.$item->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Apakah Anda yakin ingin menghapus testimoni ini?');">
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-hover w-100 js-datatable">
+                <thead>
+                    <tr>
+                        <th>Pemberi Testimoni</th>
+                        <th>Ulasan</th>
+                        <th>Rating</th>
+                        <th class="text-end" data-orderable="false">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach ($datas as $item)
+                        <tr>
+                            <td>
+                                <div class="adm-cell-media" style="min-width:180px">
+                                    @if ($item->photo)
+                                        <img src="{{ url('storage/' . $item->photo) }}" class="round" alt="" loading="lazy">
+                                    @else
+                                        <span class="adm-ph round">{{ mb_strtoupper(mb_substr($item->name, 0, 1)) }}</span>
+                                    @endif
+                                    <div><b>{{ $item->name }}</b><small>{{ $item->role ?: '-' }}</small></div>
+                                </div>
+                            </td>
+                            <td class="adm-wrap">{{ \Illuminate\Support\Str::limit($item->message, 140) }}</td>
+                            <td data-order="{{ $item->rating }}">
+                                <span class="adm-rating">@for ($i = 1; $i <= 5; $i++)<i class="bx {{ $i <= $item->rating ? 'bxs-star' : 'bx-star' }}"></i>@endfor</span>
+                            </td>
+                            <td>
+                                <div class="adm-actions">
+                                    <button type="button" class="btn btn-soft-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editFormModal{{ $item->id }}"><i class="bx bx-edit-alt"></i> Edit</button>
+                                    <form action="{{ url('admin/testimonies/' . $item->id) }}" method="POST" class="d-inline" data-confirm="Testimoni dari &quot;{{ $item->name }}&quot; akan dihapus.">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger btn-sm">
-                                            <i class="fas fa-trash-alt"></i> Hapus
-                                        </button>
+                                        <button type="submit" class="btn btn-soft-danger btn-icon" title="Hapus"><i class="bx bx-trash"></i></button>
                                     </form>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                    <div class="mt-4">
-                        <a href="#" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFormModal">
-                            <i class="fas fa-plus"></i> Tambah Testimoni
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div> <!-- end col -->
-    </div> <!-- end row -->
-    <!-- end row -->
-
-    <!-- Add Form Modal -->
-    <div class="modal fade" id="addFormModal" tabindex="-1" aria-labelledby="addFormModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="addFormModalLabel">Tambah Testimoni</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <form action="{{ url('admin/testimonies') }}" method="POST" enctype="multipart/form-data">
-                        @csrf
-                        <div class="mb-3">
-                            <label for="categoryName" class="form-label">Nama </label>
-                            <input type="text" class="form-control" name="name" id="categoryName" placeholder="Masukkan nama testimoni">
-                        </div>
-                        <div class="mb-3">
-                            <label for="categoryName" class="form-label">Posisi </label>
-                            <input type="text" class="form-control" name="role" id="categoryName" placeholder="Masukkan posisi yang testimoni">
-                        </div>
-                        <div class="mb-3">
-                            <label for="categoryName" class="form-label">Message </label>
-                            <textarea type="text" class="form-control" name="message" id="message" > </textarea>
-                        </div>
-                         <div class="mb-3">
-                            <label for="categoryName" class="form-label">Rating </label>
-                            <input type="text" class="form-control" name="rating" id="rating" placeholder="Masukkan jumlah bintang (1-5)"  min="1" max="5">
-                            <p class="text-muted">Masukkan angka antara 1 hingga 5.</p>
-                        </div>
-                        <div class="mb-3">
-                            <label for="categoryName" class="form-label">Photo Profile </label>
-                            <input type="file" class="form-control" name="photo" id="photo" >
-                        </div>
-                        <button type="submit" class="btn btn-primary">Simpan</button>   
-                    </form>
-                </div>
-            </div>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
     </div>
-@endsection
-@section('js')
-    
-        <!-- Required datatable js -->
-        <script src="{{url('assets')}}/libs/datatables.net/js/jquery.dataTables.min.js"></script>
-        <script src="{{url('assets')}}/libs/datatables.net-bs4/js/dataTables.bootstrap4.min.js"></script>
-        <!-- Buttons examples -->
-        <script src="{{url('assets')}}/libs/datatables.net-buttons/js/dataTables.buttons.min.js"></script>
-        <script src="{{url('assets')}}/libs/datatables.net-buttons-bs4/js/buttons.bootstrap4.min.js"></script>
-        <script src="{{url('assets')}}/libs/jszip/jszip.min.js"></script>
-        <script src="{{url('assets')}}/libs/pdfmake/build/pdfmake.min.js"></script>
-        <script src="{{url('assets')}}/libs/pdfmake/build/vfs_fonts.js"></script>
-        <script src="{{url('assets')}}/libs/datatables.net-buttons/js/buttons.html5.min.js"></script>
-        <script src="{{url('assets')}}/libs/datatables.net-buttons/js/buttons.print.min.js"></script>
-        <script src="{{url('assets')}}/libs/datatables.net-buttons/js/buttons.colVis.min.js"></script>
-        
-        <!-- Responsive examples -->
-        <script src="{{url('assets')}}/libs/datatables.net-responsive/js/dataTables.responsive.min.js"></script>
-        <script src="{{url('assets')}}/libs/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js"></script>
 
-        <!-- Datatable init js -->
-        <script src="{{url('assets')}}/js/pages/datatables.init.js"></script>    
-        
+    @foreach (array_merge([null], $datas->all()) as $item)
+        @php $mid = $item ? 'editFormModal' . $item->id : 'addFormModal'; @endphp
+        <div class="modal fade" id="{{ $mid }}" tabindex="-1" aria-labelledby="{{ $mid }}Label" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <form action="{{ $item ? url('admin/testimonies/' . $item->id) : url('admin/testimonies') }}" method="POST" enctype="multipart/form-data" class="modal-content">
+                    @csrf
+                    @if ($item)
+                        @method('PUT')
+                    @endif
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="{{ $mid }}Label">{{ $item ? 'Edit Testimoni' : 'Tambah Testimoni' }}</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="{{ $mid }}_name">Nama <span class="req">*</span></label>
+                                        <input type="text" class="form-control" name="name" id="{{ $mid }}_name" value="{{ $item?->name }}" required maxlength="255" placeholder="mis. Made Sudarsana">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="{{ $mid }}_role">Keterangan <span class="opt">(opsional)</span></label>
+                                        <input type="text" class="form-control" name="role" id="{{ $mid }}_role" value="{{ $item?->role }}" maxlength="255" placeholder="mis. Pemangku, Denpasar">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="{{ $mid }}_message">Isi Testimoni <span class="req">*</span></label>
+                                        <textarea class="form-control" name="message" id="{{ $mid }}_message" rows="5" required placeholder="Tulis ulasan pembeli...">{{ $item?->message }}</textarea>
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label" for="{{ $mid }}_rating">Rating <span class="req">*</span></label>
+                                        <select class="form-select" name="rating" id="{{ $mid }}_rating" required>
+                                            @for ($r = 5; $r >= 1; $r--)
+                                                <option value="{{ $r }}" @selected(($item?->rating ?? 5) == $r)>{{ str_repeat('★', $r) . str_repeat('☆', 5 - $r) }} ({{ $r }} bintang)</option>
+                                            @endfor
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Foto <span class="opt">(opsional)</span></label>
+                                @if ($item?->photo)
+                                    <img src="{{ url('storage/' . $item->photo) }}" class="img-fluid rounded border mb-2" alt="Foto saat ini" style="max-height:140px">
+                                @endif
+                                <label class="adm-upload d-block">
+                                    <img class="adm-upload-preview" alt="Preview foto">
+                                    <i class="bx bx-user-circle"></i>
+                                    <p><b>Pilih foto</b><br>maks 2MB<br><span class="adm-upload-name"></span></p>
+                                    <input type="file" name="photo" accept="image/*">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary"><i class="bx bx-save"></i> Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endforeach
 @endsection

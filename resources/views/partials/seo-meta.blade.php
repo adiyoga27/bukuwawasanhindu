@@ -16,7 +16,7 @@
         <meta name="keywords" content="{{ $seoKeywords }}">
     @endif
     <meta name="author" content="{{ $seoSiteName }}">
-    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="robots" content="{{ $seoRobots ?? 'index, follow, max-image-preview:large' }}">
     <meta name="language" content="id">
     <link rel="canonical" href="{{ $seoUrl }}">
 

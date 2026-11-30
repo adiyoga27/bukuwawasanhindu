@@ -11,7 +11,7 @@ class TestimoniController extends Controller
 {
     public function index()
     {
-        $datas = Testimoni::paginate(10);
+        $datas = Testimoni::latest()->get();
 
         return view('contents.admin.testimonies.index', compact('datas'));
     }
@@ -53,7 +53,7 @@ class TestimoniController extends Controller
 
       
         return redirect()->back()
-            ->with('success', 'Artikel berhasil dibuat!');
+            ->with('success', 'Testimoni berhasil ditambahkan!');
     }
 
     public function edit(Testimoni $testimoni)

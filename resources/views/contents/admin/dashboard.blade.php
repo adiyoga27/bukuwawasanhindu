@@ -1,42 +1,93 @@
 @extends('layouts.admin')
+@section('title', 'Dashboard')
 @section('content')
-    <!-- start page title -->
-    <div class="row">
-        <div class="col-12">
-            <div class="page-title-box d-sm-flex align-items-center justify-content-between">
-                <h4 class="mb-sm-0 font-size-18">Dashboard</h4>
+    @php $hour = (int) now()->timezone('Asia/Makassar')->format('H'); @endphp
+    <div class="adm-page-head">
+        <div>
+            <h1>{{ $hour < 11 ? 'Selamat pagi' : ($hour < 15 ? 'Selamat siang' : ($hour < 18 ? 'Selamat sore' : 'Selamat malam')) }}, {{ auth()->user()?->name ?? 'Admin' }} 👋</h1>
+            <p>Ringkasan toko Anda hari ini. Mulai dari tombol pintas di bawah untuk menambah data dengan cepat.</p>
+        </div>
+        <div class="adm-page-actions">
+            <a href="{{ url('/') }}" target="_blank" rel="noopener" class="btn btn-light"><i class="bx bx-world"></i> Lihat Website</a>
+        </div>
+    </div>
 
-                <div class="page-title-right">
-                    <ol class="breadcrumb m-0">
-                        <li class="breadcrumb-item"><a href="javascript: void(0);">Dashboard</a></li>
-                    </ol>
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/products') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-blue"><i class="bx bx-book-open"></i></span><div><b>{{ $stats['books'] }}</b><small>Buku ({{ $stats['books_active'] }} tampil)</small></div></a></div>
+        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/stocks') }}" class="card adm-stat mb-0"><span class="adm-stat-icon {{ $stats['out_of_stock'] ? 'tone-red' : 'tone-green' }}"><i class="bx bx-package"></i></span><div><b>{{ $stats['out_of_stock'] }}</b><small>Buku stok habis</small></div></a></div>
+        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/articles') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-violet"><i class="bx bx-news"></i></span><div><b>{{ $stats['articles'] }}</b><small>Artikel{{ $stats['articles_draft'] ? ' (' . $stats['articles_draft'] . ' draf)' : '' }}</small></div></a></div>
+        <div class="col-sm-6 col-xl-3"><a href="{{ url('admin/testimonies') }}" class="card adm-stat mb-0"><span class="adm-stat-icon tone-amber"><i class="bx bx-message-square-dots"></i></span><div><b>{{ $stats['testimonies'] }}</b><small>Testimoni</small></div></a></div>
+    </div>
+
+    <h2 class="h6 text-muted text-uppercase mt-4 mb-3" style="letter-spacing:.08em">Tombol Pintas</h2>
+    <div class="row g-3">
+        <div class="col-6 col-lg-3"><a href="{{ url('admin/products/create') }}" class="adm-quick"><i class="bx bx-book text-primary"></i><b>Tambah Buku</b><small>Masukkan judul, harga, foto & link marketplace.</small></a></div>
+        <div class="col-6 col-lg-3"><a href="{{ url('admin/articles') }}?tambah=1" class="adm-quick"><i class="bx bx-pen" style="color:#7c3aed"></i><b>Tulis Artikel</b><small>Artikel membantu website muncul di Google.</small></a></div>
+        <div class="col-6 col-lg-3"><a href="{{ url('admin/quotes') }}?tambah=1" class="adm-quick"><i class="bx bxs-quote-alt-left" style="color:#d97706"></i><b>Tambah Kutipan</b><small>{{ $stats['quotes'] }} kutipan aktif di homepage.</small></a></div>
+        <div class="col-6 col-lg-3"><a href="{{ url('admin/stocks') }}" class="adm-quick"><i class="bx bx-package text-success"></i><b>Atur Stok</b><small>Catat buku masuk & terjual.</small></a></div>
+    </div>
+
+    <div class="row g-3 mt-1">
+        <div class="col-lg-6">
+            <div class="card h-100 mb-0">
+                <div class="card-body">
+                    <div class="adm-card-head"><h2><i class="bx bx-error text-warning"></i> Stok Menipis</h2><a href="{{ url('admin/stocks') }}" class="small">Semua stok</a></div>
+                    @if ($lowStock->isEmpty())
+                        <div class="adm-empty"><i class="bx bx-check-circle text-success"></i>Semua stok aman.</div>
+                    @else
+                        <ul class="adm-list">
+                            @foreach ($lowStock as $p)
+                                <li>
+                                    <div class="adm-cell-media flex-grow-1" style="min-width:0">
+                                        @if ($p->thumbnail)<img src="{{ url('storage/' . $p->thumbnail) }}" alt="">@else<span class="adm-ph"><i class="bx bx-image"></i></span>@endif
+                                        <div><b>{{ $p->title }}</b><small>Stok: {{ $p->current_stock }} pcs</small></div>
+                                    </div>
+                                    <a href="{{ url('admin/stocks/' . $p->id) }}" class="btn btn-soft-primary btn-sm">Tambah stok</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card h-100 mb-0">
+                <div class="card-body">
+                    <div class="adm-card-head"><h2><i class="bx bx-time-five text-primary"></i> Buku Terbaru</h2><a href="{{ url('admin/products') }}" class="small">Semua buku</a></div>
+                    @if ($seoMissing)
+                        <div class="adm-tip mb-2"><i class="bx bx-search-alt"></i><div><b>{{ $seoMissing }} buku</b> belum lengkap SEO-nya (focus keyword / meta description). Lengkapi lewat tombol Edit agar lebih mudah ditemukan di Google.</div></div>
+                    @endif
+                    <ul class="adm-list">
+                        @foreach ($latestBooks as $p)
+                            <li>
+                                <div class="adm-cell-media flex-grow-1" style="min-width:0">
+                                    @if ($p->thumbnail)<img src="{{ url('storage/' . $p->thumbnail) }}" alt="">@else<span class="adm-ph"><i class="bx bx-image"></i></span>@endif
+                                    <div><b>{{ $p->title }}</b><small>{{ $p->created_at?->diffForHumans() }}</small></div>
+                                </div>
+                                <a href="{{ url('product/' . $p->slug) }}" target="_blank" rel="noopener" class="btn btn-light btn-icon" title="Lihat"><i class="bx bx-link-external"></i></a>
+                            </li>
+                        @endforeach
+                    </ul>
                 </div>
             </div>
         </div>
     </div>
-    <!-- end page title -->
 
-    <div class="row">
-        <div class="col-12">
-            <div class="card">
-                <div class="card-body">
-                    <h4 class="card-title">Dashboard</h4>
-                    <p class="card-title-desc">
-                        Analytics for Property ID: {{ $propertyId }}
-                    </p>
-
-                    <!-- Loading Indicator -->
+    <div class="card mt-4">
+        <div class="card-body">
+            <div class="adm-card-head"><h2><i class="bx bx-line-chart text-primary"></i> Statistik Pengunjung Website</h2><small class="text-muted">Google Analytics</small></div>
+            <!-- Loading Indicator -->
                     <div id="loading-indicator" class="text-center py-5">
                         <div class="spinner-border text-primary" role="status">
                             <span class="visually-hidden">Loading...</span>
                         </div>
-                        <p class="mt-2">Loading analytics data...</p>
+                        <p class="mt-2">Memuat data pengunjung...</p>
                     </div>
 
                     <!-- Error Message -->
                     <div id="error-message" class="alert alert-danger d-none">
                         <i class="fas fa-exclamation-triangle me-2"></i>
-                        <span id="error-text">Failed to load analytics data.</span>
+                        <span id="error-text">Data Google Analytics belum bisa dimuat.</span>
                     </div>
 
                     <!-- Analytics Content (initially hidden) -->
@@ -44,17 +95,17 @@
                         <!-- Date Range Selector -->
                         <div class="row mb-4">
                             <div class="col-md-3">
-                                <label for="start-date" class="form-label">Start Date</label>
+                                <label for="start-date" class="form-label">Dari tanggal</label>
                                 <input type="date" class="form-control" id="start-date"
                                     value="{{ date('Y-m-01') }}">
                             </div>
                             <div class="col-md-3">
-                                <label for="end-date" class="form-label">End Date</label>
+                                <label for="end-date" class="form-label">Sampai tanggal</label>
                                 <input type="date" class="form-control" id="end-date" value="{{ date('Y-m-d') }}">
                             </div>
                             <div class="col-md-2 align-self-end">
                                 <button class="btn btn-primary" id="apply-date-range">
-                                    <i class="fas fa-sync-alt me-1"></i> Apply
+                                    <i class="fas fa-sync-alt me-1"></i> Terapkan
                                 </button>
                             </div>
                         </div>
@@ -66,7 +117,7 @@
                                     <div class="card-body">
                                         <div class="d-flex">
                                             <div class="flex-grow-1">
-                                                <p class="text-muted fw-medium">Users</p>
+                                                <p class="text-muted fw-medium">Pengunjung</p>
                                                 <h4 class="mb-0" id="total-users">0</h4>
                                             </div>
                                             <div class="flex-shrink-0 align-self-center">
@@ -83,7 +134,7 @@
                                                     style="width: 0%" aria-valuenow="0" aria-valuemin="0"
                                                     aria-valuemax="100"></div>
                                             </div>
-                                            <p class="mb-0 text-muted">Previous period: <span class="fw-medium"
+                                            <p class="mb-0 text-muted">Periode sebelumnya: <span class="fw-medium"
                                                     id="prev-period-users">0</span></p>
                                         </div>
                                     </div>
@@ -95,7 +146,7 @@
                                     <div class="card-body">
                                         <div class="d-flex">
                                             <div class="flex-grow-1">
-                                                <p class="text-muted fw-medium">Sessions</p>
+                                                <p class="text-muted fw-medium">Kunjungan</p>
                                                 <h4 class="mb-0" id="total-sessions">0</h4>
                                             </div>
                                             <div class="flex-shrink-0 align-self-center">
@@ -112,7 +163,7 @@
                                                     id="session-growth-bar" style="width: 0%" aria-valuenow="0"
                                                     aria-valuemin="0" aria-valuemax="100"></div>
                                             </div>
-                                            <p class="mb-0 text-muted">Previous period: <span class="fw-medium"
+                                            <p class="mb-0 text-muted">Periode sebelumnya: <span class="fw-medium"
                                                     id="prev-period-sessions">0</span></p>
                                         </div>
                                     </div>
@@ -124,7 +175,7 @@
                                     <div class="card-body">
                                         <div class="d-flex">
                                             <div class="flex-grow-1">
-                                                <p class="text-muted fw-medium">Avg. Session Duration</p>
+                                                <p class="text-muted fw-medium">Rata-rata Durasi</p>
                                                 <h4 class="mb-0" id="avg-session-duration">0s</h4>
                                             </div>
                                             <div class="flex-shrink-0 align-self-center">
@@ -141,7 +192,7 @@
                                                     id="duration-growth-bar" style="width: 0%" aria-valuenow="0"
                                                     aria-valuemin="0" aria-valuemax="100"></div>
                                             </div>
-                                            <p class="mb-0 text-muted">Previous period: <span class="fw-medium"
+                                            <p class="mb-0 text-muted">Periode sebelumnya: <span class="fw-medium"
                                                     id="prev-period-duration">0s</span></p>
                                         </div>
                                     </div>
@@ -170,7 +221,7 @@
                                                     id="bounce-rate-bar" style="width: 0%" aria-valuenow="0"
                                                     aria-valuemin="0" aria-valuemax="100"></div>
                                             </div>
-                                            <p class="mb-0 text-muted">Previous period: <span class="fw-medium"
+                                            <p class="mb-0 text-muted">Periode sebelumnya: <span class="fw-medium"
                                                     id="prev-period-bounce">0%</span></p>
                                         </div>
                                     </div>
@@ -183,7 +234,7 @@
                             <div class="col-lg-8">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h4 class="card-title mb-4">Users & Sessions</h4>
+                                        <h4 class="card-title mb-4">Pengunjung & Kunjungan</h4>
                                         <div id="users-sessions-chart" class="apex-charts" dir="ltr"></div>
                                     </div>
                                 </div>
@@ -191,7 +242,7 @@
                             <div class="col-lg-4">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h4 class="card-title mb-4">Traffic Sources</h4>
+                                        <h4 class="card-title mb-4">Sumber Pengunjung</h4>
                                         <div id="traffic-sources-chart" class="apex-charts" dir="ltr"></div>
                                     </div>
                                 </div>
@@ -203,19 +254,19 @@
                             <div class="col-lg-12">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h4 class="card-title mb-4">Top Pages</h4>
+                                        <h4 class="card-title mb-4">Halaman Terpopuler</h4>
                                         <div class="table-responsive">
                                             <table class="table table-centered table-nowrap mb-0">
                                                 <thead class="table-light">
                                                     <tr>
-                                                        <th>Page</th>
-                                                        <th>Views</th>
-                                                        <th>% Change</th>
+                                                        <th>Halaman</th>
+                                                        <th>Dilihat</th>
+                                                        <th>% Perubahan</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody id="top-pages-table">
                                                     <tr>
-                                                        <td colspan="3" class="text-center">No data available</td>
+                                                        <td colspan="3" class="text-center">Belum ada data</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -226,15 +277,13 @@
                             <div class="col-lg-6">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h4 class="card-title mb-4">Devices</h4>
+                                        <h4 class="card-title mb-4">Perangkat</h4>
                                         <div id="devices-chart" class="apex-charts" dir="ltr"></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
         </div>
     </div>
 @endsection

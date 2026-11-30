@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Guest;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Category;
+use App\Models\DigitalBook;
 use App\Models\Product;
 use Illuminate\Support\Facades\Cache;
 
@@ -16,6 +17,7 @@ class SitemapController extends Controller
             $urls = [
                 ['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily'],
                 ['loc' => url('book'), 'priority' => '0.9', 'changefreq' => 'daily'],
+                ['loc' => url('buku-digital'), 'priority' => '0.9', 'changefreq' => 'daily'],
                 ['loc' => url('articles'), 'priority' => '0.8', 'changefreq' => 'weekly'],
                 ['loc' => url('about'), 'priority' => '0.5', 'changefreq' => 'monthly'],
                 ['loc' => url('contact'), 'priority' => '0.5', 'changefreq' => 'monthly'],
@@ -28,6 +30,9 @@ class SitemapController extends Controller
             }
             foreach (Product::where('is_active', true)->select('slug', 'updated_at')->get() as $p) {
                 $urls[] = ['loc' => url('product/' . $p->slug), 'lastmod' => $p->updated_at, 'priority' => '0.8', 'changefreq' => 'weekly'];
+            }
+            foreach (DigitalBook::where('is_active', true)->select('slug', 'updated_at')->get() as $d) {
+                $urls[] = ['loc' => url('buku-digital/' . $d->slug), 'lastmod' => $d->updated_at, 'priority' => '0.8', 'changefreq' => 'weekly'];
             }
             foreach (Article::where('is_published', true)->select('slug', 'updated_at')->get() as $a) {
                 $urls[] = ['loc' => url('articles/' . $a->slug), 'lastmod' => $a->updated_at, 'priority' => '0.7', 'changefreq' => 'monthly'];
