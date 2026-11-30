@@ -67,7 +67,7 @@ class CustomerAuthController extends Controller
 
         // Satu form untuk semua: cek akun admin dan akun pembeli (datanya tetap terpisah)
         $customer = Customer::where('email', $email)->first();
-        $adminOk = $admin && Hash::check($request->password, $admin->password);
+        $adminOk = $admin && $admin->role === User::ROLE_ADMIN && Hash::check($request->password, $admin->password);
         $customerOk = $customer && Hash::check($request->password, $customer->password);
 
         if (!$adminOk && !$customerOk) {
@@ -91,10 +91,17 @@ class CustomerAuthController extends Controller
         $intendedPath = ltrim((string) parse_url($intended, PHP_URL_PATH), '/');
         $toAdmin = str_starts_with($intendedPath . '/', 'admin/');
 
+        if ($adminOk && !$admin->is_active) {
+            AuthLog::record('failed', $admin, $email);
+
+            return back()->withErrors(['email' => 'Akun admin Anda sedang dinonaktifkan. Hubungi admin lain.'])->onlyInput('email');
+        }
+
         // Satu sesi hanya satu role: admin ATAU pembeli (admin didahulukan bila keduanya cocok)
         if ($adminOk) {
             Auth::guard('customer')->logout();
             Auth::guard('web')->login($admin);
+            $admin->forceFill(['last_login_at' => now()])->save();
             AuthLog::record('login', $admin);
             $request->session()->regenerate(); // cegah session fixation
 
@@ -164,7 +171,27 @@ class CustomerAuthController extends Controller
             return response()->json(['message' => 'Akun Google ini belum memiliki email terverifikasi.'], 422);
         }
 
-        // 1) akun yang sudah terhubung, 2) email sama (hubungkan otomatis), 3) akun baru
+        // Admin: email Google sama dengan email akun admin -> masuk panel admin.
+        // Akun admin TIDAK pernah dibuat otomatis lewat Google.
+        $admin = User::where('email', Str::lower($g['email']))->first();
+        if ($admin && $admin->role === User::ROLE_ADMIN) {
+            if (!$admin->is_active) {
+                AuthLog::record('failed', $admin, $admin->email);
+
+                return response()->json(['message' => 'Akun admin Anda sedang dinonaktifkan. Hubungi admin lain.'], 403);
+            }
+            Auth::guard('customer')->logout();
+            Auth::guard('web')->login($admin);
+            $admin->forceFill(['last_login_at' => now()])->save();
+            AuthLog::record('login', $admin);
+            $request->session()->regenerate();
+            $intended = (string) $request->session()->pull('url.intended', '');
+            $toAdmin = str_starts_with(ltrim((string) parse_url($intended, PHP_URL_PATH), '/') . '/', 'admin/');
+
+            return response()->json(['redirect' => $toAdmin ? $intended : url('admin')]);
+        }
+
+        // Pembeli: 1) akun yang sudah terhubung, 2) email sama (hubungkan otomatis), 3) akun baru
         $customer = Customer::where('google_uid', $g['uid'])->first()
             ?? Customer::where('email', $g['email'])->first();
 

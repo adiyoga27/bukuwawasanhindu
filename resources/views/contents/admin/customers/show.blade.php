@@ -4,7 +4,7 @@
 @section('content')
     <div class="adm-page-head">
         <div>
-            <a href="{{ url('admin/customers') }}" class="small text-decoration-none"><i class="bx bx-arrow-back"></i> Kembali ke Pelanggan</a>
+            <a href="{{ route('admin.users.index', ['tab' => 'customer']) }}" class="small text-decoration-none"><i class="bx bx-arrow-back"></i> Kembali ke Kelola Pengguna</a>
             <h1 class="mt-1">{{ $customer->name }} @unless ($customer->is_active)<span class="badge bg-danger align-middle" style="font-size:.75rem">Nonaktif</span>@endunless</h1>
             <p>{{ $customer->email }}{{ $customer->phone ? ' · ' . $customer->phone : '' }} · terdaftar {{ $customer->created_at->translatedFormat('d M Y') }}{{ $customer->last_login_at ? ' · login terakhir ' . $customer->last_login_at->diffForHumans() : '' }}</p>
         </div>

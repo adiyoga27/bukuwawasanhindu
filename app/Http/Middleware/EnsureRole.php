@@ -20,13 +20,15 @@ class EnsureRole
         $customer = Auth::guard('customer')->user();
 
         if ($role === 'admin') {
-            if ($admin && $admin->role === User::ROLE_ADMIN) {
+            if ($admin && $admin->isActiveAdmin()) {
                 Auth::shouldUse('web');
 
                 return $next($request);
             }
-            if ($admin) { // akun users tanpa role admin
+            if ($admin) { // bukan admin lagi / dinonaktifkan -> keluarkan
                 Auth::guard('web')->logout();
+
+                return $this->deny($request, ['customer.login', $admin->is_active ? 'Akun Anda tidak lagi memiliki akses admin.' : 'Akun admin Anda sedang dinonaktifkan.']);
             }
 
             return $this->deny($request, $customer

@@ -23,6 +23,7 @@ class SitemapController extends Controller
                 ['loc' => url('contact'), 'priority' => '0.5', 'changefreq' => 'monthly'],
                 ['loc' => url('how-to-purchase'), 'priority' => '0.5', 'changefreq' => 'monthly'],
                 ['loc' => url('testimoni'), 'priority' => '0.4', 'changefreq' => 'monthly'],
+                ['loc' => url('faq'), 'priority' => '0.5', 'changefreq' => 'monthly'],
             ];
 
             foreach (Category::select('slug', 'updated_at')->get() as $c) {

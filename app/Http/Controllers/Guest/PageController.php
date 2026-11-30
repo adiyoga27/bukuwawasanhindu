@@ -55,6 +55,13 @@ class PageController extends Controller
 
         return view('contents.guest.testimoni', compact('configs', 'testimonies', 'stats'));
     }
+    public function faq()
+    {
+        $configs = Website::first();
+        $groups = \App\Models\Faq::groups();
+
+        return view('contents.guest.faq', compact('configs', 'groups'));
+    }
     public function articles(){
         $articles = Article::paginate(10);
         $categories = CategoryArticle::get();

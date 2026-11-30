@@ -6,7 +6,7 @@
     $cust = $currentCustomer ?? null;
     $cartCount = $digitalCartCount ?? 0;
     $isKoleksi = request()->is('book', 'product/*', 'categories/*', 'buku-digital', 'buku-digital/*');
-    $isInfo = request()->is('about', 'how-to-purchase', 'testimoni', 'contact');
+    $isInfo = request()->is('about', 'how-to-purchase', 'testimoni', 'faq', 'contact');
     $koleksi = [
         ['url' => url('book'), 'on' => request()->is('book', 'product/*', 'categories/*'), 'icon' => 'fa-book', 'tone' => 'blue', 'label' => 'Buku Hindu', 'desc' => 'Buku cetak, dikirim ke alamat Anda'],
         ['url' => route('digital.index'), 'on' => request()->is('buku-digital', 'buku-digital/*'), 'icon' => 'fa-tablet-alt', 'tone' => 'gold', 'label' => 'Buku Digital', 'desc' => 'E-book, langsung baca di HP & laptop', 'tag' => 'Baru'],
@@ -15,6 +15,7 @@
         ['url' => url('about'), 'on' => request()->is('about'), 'icon' => 'fa-info-circle', 'label' => 'Tentang Kami'],
         ['url' => url('how-to-purchase'), 'on' => request()->is('how-to-purchase'), 'icon' => 'fa-shopping-cart', 'label' => 'Cara Pembelian'],
         ['url' => url('testimoni'), 'on' => request()->is('testimoni'), 'icon' => 'fa-comment-dots', 'label' => 'Testimoni'],
+        ['url' => url('faq'), 'on' => request()->is('faq'), 'icon' => 'fa-question-circle', 'label' => 'FAQ'],
         ['url' => url('contact'), 'on' => request()->is('contact'), 'icon' => 'fa-phone-alt', 'label' => 'Kontak Kami'],
     ];
     $markets = array_values(array_filter([

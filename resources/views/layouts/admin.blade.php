@@ -13,18 +13,21 @@
         ['group' => 'Buku Digital'],
         ['url' => 'admin/digital-books', 'match' => ['admin/digital-books*'], 'icon' => 'bx-tab', 'label' => 'Daftar Buku Digital'],
         ['url' => 'admin/digital-orders', 'match' => ['admin/digital-orders*'], 'icon' => 'bx-receipt', 'label' => 'Pesanan Digital', 'badge' => $pendingDigitalOrders ?? 0],
-        ['url' => 'admin/customers', 'match' => ['admin/customers*'], 'icon' => 'bx-group', 'label' => 'Pelanggan'],
 
         ['group' => 'Konten Website'],
         ['url' => 'admin/articles', 'match' => ['admin/articles*'], 'icon' => 'bx-news', 'label' => 'Artikel'],
         ['url' => 'admin/category-article', 'match' => ['admin/category-article*'], 'icon' => 'bx-folder', 'label' => 'Kategori Artikel'],
         ['url' => 'admin/quotes', 'match' => ['admin/quotes*'], 'icon' => 'bxs-quote-alt-left', 'label' => 'Kutipan'],
+        ['url' => 'admin/faqs', 'match' => ['admin/faqs*'], 'icon' => 'bx-help-circle', 'label' => 'FAQ'],
         ['url' => 'admin/testimonies', 'match' => ['admin/testimonies*'], 'icon' => 'bx-message-square-dots', 'label' => 'Testimoni'],
 
         ['group' => 'Pengaturan'],
         ['url' => 'admin/configs', 'match' => ['admin/configs'], 'icon' => 'bx-cog', 'label' => 'Info Toko & SEO'],
         ['url' => 'admin/configs/about', 'match' => ['admin/configs/about'], 'icon' => 'bx-info-circle', 'label' => 'Halaman Tentang Kami'],
         ['url' => 'admin/configs/how-to-purchase', 'match' => ['admin/configs/how-to-purchase'], 'icon' => 'bx-cart', 'label' => 'Halaman Cara Pembelian'],
+
+        ['group' => 'Pengguna'],
+        ['url' => 'admin/users', 'match' => ['admin/users*', 'admin/customers*'], 'icon' => 'bx-group', 'label' => 'Kelola Pengguna'],
 
         ['group' => 'Log System'],
         ['url' => 'admin/logs/users', 'match' => ['admin/logs/users*'], 'icon' => 'bx-user-check', 'label' => 'Log User'],

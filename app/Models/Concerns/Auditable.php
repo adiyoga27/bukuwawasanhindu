@@ -60,7 +60,7 @@ trait Auditable
 
     public function auditLabel(): string
     {
-        foreach (['title', 'name', 'app_name', 'content'] as $f) {
+        foreach (['title', 'name', 'app_name', 'question', 'content'] as $f) {
             if (filled($this->{$f} ?? null)) {
                 return Str::limit(strip_tags((string) $this->{$f}), 80);
             }

@@ -82,6 +82,7 @@ Route::prefix('akun')->middleware(['role:customer', \App\Http\Middleware\EnsureC
 Route::get('contact',[PageController::class, 'contact']);
 Route::get('about',[PageController::class, 'about']);
 Route::get('how-to-purchase',[PageController::class, 'howToPurchase']);
+Route::get('faq', [PageController::class, 'faq'])->name('faq');
 Route::get('testimoni',[PageController::class, 'testimoni']);
 Route::get('articles', [PageController::class, 'articles']);
 Route::get('articles/{slug}', [PageController::class, 'articlesDetail']);
@@ -104,6 +105,7 @@ Route::prefix('admin')->middleware('role:admin')->group(function () {
    Route::resource('articles', ArticleController::class);
    Route::resource('testimonies', TestimoniController::class);
    Route::resource('quotes', QuoteController::class)->only(['index', 'store', 'update', 'destroy']);
+   Route::resource('faqs', \App\Http\Controllers\Admin\FaqAdminController::class)->only(['index', 'store', 'update', 'destroy']);
    Route::post('/products/gallery', [ProductGalleryController::class, 'store'])->name('product.gallery.store');
    Route::post('/products/gallery/delete', [ProductGalleryController::class, 'destroy'])->name('product.gallery.destroy');
    Route::resource('stocks', StockController::class);
@@ -116,7 +118,17 @@ Route::prefix('admin')->middleware('role:admin')->group(function () {
    Route::get('digital-orders/{order}/bukti', [DigitalOrderAdminController::class, 'proof'])->name('admin.digital-orders.proof');
    Route::post('digital-orders/{order}/approve', [DigitalOrderAdminController::class, 'approve'])->name('admin.digital-orders.approve');
    Route::post('digital-orders/{order}/reject', [DigitalOrderAdminController::class, 'reject'])->name('admin.digital-orders.reject');
-   Route::get('customers', [CustomerAdminController::class, 'index'])->name('admin.customers.index');
+   // Kelola pengguna & role (admin + pembeli)
+   Route::get('users', [\App\Http\Controllers\Admin\UserAdminController::class, 'index'])->name('admin.users.index');
+   Route::post('users', [\App\Http\Controllers\Admin\UserAdminController::class, 'store'])->name('admin.users.store');
+   Route::prefix('users/{type}/{id}')->whereIn('type', ['admin', 'customer'])->whereNumber('id')->group(function () {
+       Route::put('/', [\App\Http\Controllers\Admin\UserAdminController::class, 'update'])->name('admin.users.update');
+       Route::delete('/', [\App\Http\Controllers\Admin\UserAdminController::class, 'destroy'])->name('admin.users.destroy');
+       Route::post('password', [\App\Http\Controllers\Admin\UserAdminController::class, 'password'])->name('admin.users.password');
+       Route::post('role', [\App\Http\Controllers\Admin\UserAdminController::class, 'role'])->name('admin.users.role');
+       Route::post('toggle', [\App\Http\Controllers\Admin\UserAdminController::class, 'toggle'])->name('admin.users.toggle');
+   });
+   Route::get('customers', fn () => redirect()->route('admin.users.index', ['tab' => 'customer']))->name('admin.customers.index');
    Route::get('customers/{customer}', [CustomerAdminController::class, 'show'])->name('admin.customers.show');
    Route::post('customers/{customer}/grant', [CustomerAdminController::class, 'grant'])->name('admin.customers.grant');
    Route::delete('customers/{customer}/books/{book}', [CustomerAdminController::class, 'revoke'])->name('admin.customers.revoke');

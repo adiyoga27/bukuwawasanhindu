@@ -15,15 +15,10 @@
     $filtered = $keyword !== '' || $category;
     $steps = [
         ['fa-search', 'Pilih buku', 'Temukan e-book Hindu yang ingin Anda baca.'],
-        ['fa-credit-card', 'Bayar & unggah bukti', 'Transfer, lalu unggah bukti di halaman pesanan.'],
-        ['fa-book-reader', 'Langsung baca', 'Setelah diverifikasi, buku masuk ke Koleksi Saya.'],
+        ['fa-credit-card', 'Bayar & konfirmasi', 'Transfer, lalu konfirmasi lewat WhatsApp di halaman pesanan.'],
+        ['fa-book-reader', 'Langsung baca', 'Setelah diverifikasi, buku masuk ke Buku Saya.'],
     ];
-    $faqs = [
-        ['Bagaimana cara membaca buku digital?', 'Masuk ke akun Anda, buka menu Koleksi Saya, lalu ketuk sampul buku. Buku terbuka langsung di browser — tidak perlu aplikasi tambahan.'],
-        ['Apakah buku bisa diunduh?', 'Tergantung bukunya. Buku berlabel "Baca online + unduh PDF" bisa diunduh; buku berlabel "Baca online" hanya bisa dibaca di website.'],
-        ['Bisa dibaca di HP?', 'Bisa. Buku dapat dibaca di HP, tablet, maupun laptop dengan satu akun, dan otomatis melanjutkan dari halaman terakhir.'],
-        ['Berapa lama verifikasi pembayaran?', 'Biasanya kurang dari 1x24 jam setelah bukti transfer diunggah. Anda bisa memantau statusnya di menu Pesanan.'],
-    ];
+    $faqs = \App\Models\Faq::groups()['digital']['items'] ?? [];
 @endphp
 
 @section('css')
@@ -37,7 +32,7 @@
         'seoJsonLd' => [
             '@context' => 'https://schema.org',
             '@type' => 'FAQPage',
-            'mainEntity' => collect($faqs)->map(fn ($f) => ['@type' => 'Question', 'name' => $f[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f[1]]])->all(),
+            'mainEntity' => \App\Models\Faq::jsonLd($faqs)['mainEntity'],
         ],
     ])
     <link rel="icon" href="{{ url('assets/images/favicon.png') }}" type="image/x-icon">
@@ -217,7 +212,7 @@
             <section class="ds-faq-wrap" aria-labelledby="faqTitle">
                 <div class="ds-faq-intro">
                     <h2 class="ds-section-title" id="faqTitle">Pertanyaan umum</h2>
-                    <p>Masih ada yang ingin ditanyakan? Tim kami siap membantu.</p>
+                    <p>Masih ada yang ingin ditanyakan? Lihat <a href="{{ url('faq') }}">semua FAQ</a> atau tanya tim kami.</p>
                     @php $wa = preg_replace('/\D/', '', (string) ($configs?->phone ?? '')); @endphp
                     @if ($wa)
                         <a href="https://wa.me/{{ $wa }}?text={{ rawurlencode('Halo, saya ingin bertanya tentang buku digital.') }}" target="_blank" rel="noopener" class="ds-btn ds-btn-wa"><i class="fab fa-whatsapp"></i> Tanya via WhatsApp</a>
@@ -227,7 +222,7 @@
                     @foreach ($faqs as [$q, $a])
                         <details @if ($loop->first) open @endif>
                             <summary>{{ $q }}<i class="fas fa-plus"></i></summary>
-                            <p>{{ $a }}</p>
+                            <p>{!! nl2br(e($a)) !!}</p>
                         </details>
                     @endforeach
                 </div>

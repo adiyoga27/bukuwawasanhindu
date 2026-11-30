@@ -471,7 +471,12 @@
                     <div class="footer-column">
                         <h3>Bantuan</h3>
                         <ul class="footer-links">
+                            <li><a href="{{ url('faq') }}">FAQ / Pertanyaan Umum</a></li>
+                            <li><a href="{{ url('how-to-purchase') }}">Cara Pembelian</a></li>
+                            <li><a href="{{ url('buku-digital') }}">Buku Digital</a></li>
+                            <li><a href="{{ url('testimoni') }}">Testimoni</a></li>
                             <li><a href="{{ url('about') }}">Tentang Kami</a></li>
+                            <li><a href="{{ url('contact') }}">Kontak</a></li>
                         </ul>
                     </div>
                 </div>

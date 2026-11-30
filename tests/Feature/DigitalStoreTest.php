@@ -155,7 +155,7 @@ class DigitalStoreTest extends TestCase
         Storage::disk('local')->assertExists($b->file_path);
         $this->get('/admin/digital-books')->assertOk()->assertSee('Sarasamuccaya');
         $this->get('/admin/digital-books/' . $b->id . '/edit')->assertOk();
-        $this->get('/admin/customers')->assertOk();
+        $this->get('/admin/users')->assertOk();
     }
 
     public function test_google_login_creates_and_links_account(): void
@@ -285,5 +285,123 @@ class DigitalStoreTest extends TestCase
         $this->postJson('/admin/upload-image', ['file' => \Illuminate\Http\UploadedFile::fake()->create('x.php', 1, 'text/x-php')])->assertStatus(422);
         auth('web')->logout();
         $this->post('/api/upload-image')->assertNotFound();
+    }
+
+    public function test_google_login_for_admin(): void
+    {
+        $admin = User::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'Admin123!']);
+        config(['services.firebase.api_key' => 'k', 'services.firebase.project_id' => 'p', 'services.firebase.auth_domain' => 'd', 'services.firebase.app_id' => 'a']);
+        $fake = fn (array $g) => $this->app->instance(\App\Services\FirebaseAuth::class, new class($g) extends \App\Services\FirebaseAuth {
+            public function __construct(private array $g) {}
+            public function verifyIdToken(string $idToken): array { return $this->g; }
+        });
+
+        // email Google = email admin -> masuk panel admin, tidak membuat akun pembeli
+        $fake(['uid' => 'g-admin', 'email' => 'Admin@example.com', 'email_verified' => true, 'name' => 'Admin', 'picture' => null, 'provider' => 'google.com']);
+        $this->postJson('/masuk/google', ['id_token' => 'x'])->assertOk()->assertJson(['redirect' => url('admin')]);
+        $this->assertAuthenticatedAs($admin, 'web');
+        $this->assertGuest('customer');
+        $this->assertDatabaseMissing('customers', ['email' => 'admin@example.com']);
+        $this->get('/admin')->assertOk();
+        $this->post('/logout');
+
+        // email Google yang belum diverifikasi ditolak
+        $fake(['uid' => 'g-admin', 'email' => 'admin@example.com', 'email_verified' => false, 'name' => 'Admin', 'picture' => null, 'provider' => 'google.com']);
+        $this->postJson('/masuk/google', ['id_token' => 'x'])->assertStatus(422);
+        $this->assertGuest('web');
+
+        // email lain -> pembeli, tetap tidak bisa membuka admin
+        $fake(['uid' => 'g-buyer', 'email' => 'buyer@example.com', 'email_verified' => true, 'name' => 'Buyer', 'picture' => null, 'provider' => 'google.com']);
+        $this->postJson('/masuk/google', ['id_token' => 'x'])->assertOk();
+        $this->assertGuest('web');
+        $this->get('/admin')->assertRedirect('/akun');
+    }
+
+    public function test_admin_manages_users_and_roles(): void
+    {
+        $me = User::create(['name' => 'Santo', 'email' => 'santo@example.com', 'password' => 'Admin123!']);
+        $buyer = Customer::create(['name' => 'Made', 'email' => 'made@example.com', 'password' => 'Beli1234!']);
+        $this->actingAs($me, 'web');
+
+        $this->get('/admin/users')->assertOk()->assertSee('Kelola Pengguna')->assertSee('made@example.com')->assertSee('santo@example.com');
+        $this->get('/admin/customers')->assertRedirect('/admin/users?tab=customer');
+
+        // tambah admin & pembeli
+        $this->post('/admin/users', ['role' => 'admin', 'name' => 'Wayan', 'email' => 'Wayan@Example.com', 'password' => 'Wayan123!'])->assertRedirect();
+        $wayan = User::where('email', 'wayan@example.com')->firstOrFail();
+        $this->assertSame('admin', $wayan->role);
+        $this->post('/admin/users', ['role' => 'customer', 'name' => 'X', 'email' => 'made@example.com', 'password' => 'abcdefgh'])->assertSessionHasErrors('email');
+
+        // ubah data & reset password
+        $this->put("/admin/users/customer/{$buyer->id}", ['name' => 'Made Baru', 'email' => 'made@example.com', 'phone' => '0812 3456'])->assertSessionHasNoErrors();
+        $this->assertSame('Made Baru', $buyer->fresh()->name);
+        $this->post("/admin/users/customer/{$buyer->id}/password", ['password' => 'BaruSekali1'])->assertSessionHasNoErrors();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('BaruSekali1', $buyer->fresh()->password));
+
+        // pembeli -> admin: password sama, akun pembeli dinonaktifkan
+        $this->post("/admin/users/customer/{$buyer->id}/role", ['role' => 'admin'])->assertRedirect('/admin/users?tab=admin');
+        $promoted = User::where('email', 'made@example.com')->firstOrFail();
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('BaruSekali1', $promoted->password));
+        $this->assertFalse($buyer->fresh()->is_active);
+
+        // admin -> pembeli: akun pembeli lama aktif lagi, akses admin hilang
+        $this->post("/admin/users/admin/{$promoted->id}/role", ['role' => 'customer']);
+        $this->assertNull(User::find($promoted->id));
+        $this->assertTrue($buyer->fresh()->is_active);
+        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('BaruSekali1', $buyer->fresh()->password));
+
+        // tidak bisa mengubah / menonaktifkan / menghapus diri sendiri
+        $this->post("/admin/users/admin/{$me->id}/role", ['role' => 'customer'])->assertSessionHas('error');
+        $this->post("/admin/users/admin/{$me->id}/toggle")->assertSessionHas('error');
+        $this->delete("/admin/users/admin/{$me->id}")->assertSessionHas('error');
+        $this->assertSame('admin', $me->fresh()->role);
+
+        // admin lain dinonaktifkan -> sesinya langsung tertolak & tidak bisa login
+        $this->post("/admin/users/admin/{$wayan->id}/toggle")->assertSessionHas('success');
+        $this->assertFalse($wayan->fresh()->is_active);
+        auth('web')->logout();
+        $this->actingAs($wayan->fresh(), 'web')->get('/admin')->assertRedirect('/masuk');
+        $this->post('/masuk', ['email' => 'wayan@example.com', 'password' => 'Wayan123!'])->assertSessionHasErrors('email');
+        $this->assertGuest('web');
+
+        // admin aktif terakhir tidak bisa dinonaktifkan oleh admin lain yang... (hanya Santo aktif)
+        $this->actingAs($me, 'web');
+        $this->post("/admin/users/admin/{$wayan->id}/toggle"); // aktifkan lagi
+        $this->delete("/admin/users/admin/{$wayan->id}")->assertSessionHas('success');
+        $this->assertNull(User::find($wayan->id));
+
+        // pembeli tanpa riwayat bisa dihapus
+        $this->delete("/admin/users/customer/{$buyer->id}")->assertSessionHas('success');
+
+        // pembeli tidak bisa membuka halaman kelola pengguna
+        auth('web')->logout();
+        $c = Customer::create(['name' => 'C', 'email' => 'c@example.com', 'password' => 'abcdefg1']);
+        $this->actingAs($c, 'customer')->get('/admin/users')->assertRedirect('/akun');
+    }
+
+    public function test_admin_manages_faq(): void
+    {
+        // FAQ bawaan terisi lewat migrasi & tampil di halaman publik
+        $this->get('/faq')->assertOk()->assertSee('Bagaimana cara membaca buku digital?');
+        $this->get('/admin/faqs')->assertRedirect('/masuk');
+
+        $admin = User::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'Admin123!']);
+        $this->actingAs($admin, 'web');
+        $this->get('/admin/faqs')->assertOk()->assertSee('Tambah FAQ');
+
+        $this->post('/admin/faqs', ['category' => 'umum', 'question' => 'Apakah toko buka hari Minggu?', 'answer' => "Ya.\nBuka pukul 09.00.", 'is_active' => 1, 'sort_order' => 1])->assertSessionHasNoErrors();
+        $faq = \App\Models\Faq::where('question', 'Apakah toko buka hari Minggu?')->firstOrFail();
+        $this->post('/admin/faqs', ['category' => 'salah', 'question' => '', 'answer' => '', 'is_active' => 1])->assertSessionHasErrors(['category', 'question', 'answer']);
+
+        auth('web')->logout();
+        $this->get('/faq')->assertSee('Apakah toko buka hari Minggu?')->assertSee('Ya.<br />', false);
+
+        $this->actingAs($admin, 'web');
+        $this->put('/admin/faqs/' . $faq->id, ['category' => 'umum', 'question' => 'Apakah toko buka hari Minggu?', 'answer' => 'Ya.', 'is_active' => 0, 'sort_order' => 1])->assertSessionHasNoErrors();
+        auth('web')->logout();
+        $this->get('/faq')->assertDontSee('Apakah toko buka hari Minggu?');
+
+        $this->actingAs($admin, 'web')->delete('/admin/faqs/' . $faq->id)->assertSessionHas('success');
+        $this->assertNull(\App\Models\Faq::find($faq->id));
     }
 }
