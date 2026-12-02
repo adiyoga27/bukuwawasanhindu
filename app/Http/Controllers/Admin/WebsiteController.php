@@ -86,11 +86,11 @@ class WebsiteController extends Controller
     public function uploadImage(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|image|mimes:jpg,jpeg,png,webp,gif|max:4096',
+            'file' => 'required|file|image|mimes:jpg,jpeg,png,webp,gif|max:10240',
         ], [
             'file.image' => 'File harus berupa gambar.',
             'file.mimes' => 'Format gambar harus JPG, PNG, WEBP, atau GIF.',
-            'file.max' => 'Ukuran gambar maksimal 4 MB.',
+            'file.max' => 'Ukuran gambar maksimal 10 MB.',
         ]);
         $file = $request->file('file');
         $path = $file->storeAs('uploads/images', \Illuminate\Support\Str::random(40) . '.' . strtolower($file->extension()), 'public');

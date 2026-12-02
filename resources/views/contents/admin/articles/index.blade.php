@@ -110,7 +110,45 @@
             plugins: 'advlist autolink link image lists charmap preview anchor searchreplace wordcount visualblocks code fullscreen media table paste',
             toolbar: 'undo redo | styleselect | bold italic underline | bullist numlist blockquote | alignleft aligncenter alignright | link image | removeformat code fullscreen',
             branding: false,
+            // Upload gambar ke server (paste / drag-drop / tombol Browse di dialog Image)
+            images_upload_handler: function (blobInfo, success, failure) {
+                uploadEditorImage(blobInfo.blob(), blobInfo.filename()).then(success).catch(failure);
+            },
+            automatic_uploads: true,
+            image_title: true,
+            file_picker_types: 'image',
+            file_picker_callback: function (cb) {
+                var input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/jpeg,image/png,image/webp,image/gif';
+                input.onchange = function () {
+                    var file = this.files[0];
+                    if (!file) return;
+                    uploadEditorImage(file, file.name)
+                        .then(function (url) { cb(url, { title: file.name, alt: file.name }); })
+                        .catch(function (msg) { Swal.fire({ icon: 'error', title: 'Upload gagal', text: msg }); });
+                };
+                input.click();
+            },
         });
+        function uploadEditorImage(blob, filename) {
+            var fd = new FormData();
+            fd.append('file', blob, filename);
+            return fetch(@json(route('admin.upload-image')), { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-CSRF-TOKEN': @json(csrf_token()), 'Accept': 'application/json' } })
+                .catch(function () { throw 'Gagal mengunggah gambar.'; })
+                .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
+                    if (r.ok && j.location) return j.location;
+                    var err = j.errors && j.errors.file ? j.errors.file[0] : (j.message || 'Gagal mengunggah gambar.');
+                    throw err;
+                }); });
+        }
+        // Editor ada di dalam modal Bootstrap: cegah modal "mencuri" fokus dari dialog TinyMCE,
+        // kalau tidak, kolom di dialog Insert Image/Link tidak bisa diklik/diketik.
+        document.addEventListener('focusin', function (e) {
+            if (e.target.closest('.tox-tinymce, .tox-tinymce-aux, .moxman-window, .tam-assetmanager-root')) {
+                e.stopImmediatePropagation();
+            }
+        }, true);
         // Isi editor wajib diisi (textarea asli disembunyikan TinyMCE)
         document.querySelectorAll('.js-article-form').forEach(function (form) {
             form.addEventListener('submit', function (e) {
