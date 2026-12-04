@@ -24,6 +24,7 @@
                 $field('shopee', 'Shopee', 'https://shopee.co.id/namatoko', $config?->shopee),
                 $field('tokopedia', 'Tokopedia', 'https://tokopedia.com/namatoko', $config?->tokopedia),
                 $field('lazada', 'Lazada', 'https://lazada.co.id/shop/namatoko', $config?->lazada),
+                $field('tiktokshop', 'TikTok Shop', 'https://www.tiktok.com/@namatoko', $config?->tiktokshop),
             ]],
         ];
     @endphp

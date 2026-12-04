@@ -3,7 +3,7 @@
     @php
         $siteName = 'Buku Wawasan Hindu';
         $homeDefaultTitle = 'Buku Wawasan Hindu | Toko Buku Hindu Online Terpercaya';
-        $homeDefaultDesc = 'Toko buku Hindu online terpercaya: kitab suci, filsafat, upacara, wariga, hingga budaya Bali. Belanja mudah via WhatsApp, Shopee, Tokopedia & Lazada.';
+        $homeDefaultDesc = 'Toko buku Hindu online terpercaya: kitab suci, filsafat, upacara, wariga, hingga budaya Bali. Belanja mudah via WhatsApp, Shopee, Tokopedia, Lazada & TikTok Shop.';
         $homeDefaultKeywords = 'buku Hindu, toko buku Hindu, literatur Hindu, filsafat Hindu, budaya Bali, upakara, wariga, kitab suci Hindu, agama Hindu';
         $homeImage = $configs?->seo_og_image ? url('storage/' . $configs->seo_og_image) : url('assets/images/logo.jpg');
         $homeSameAs = array_values(array_filter([$configs?->facebook, $configs?->instagram, $configs?->youtube, $configs?->tiktok], fn ($v) => $v && str_starts_with($v, 'http')));
@@ -526,6 +526,9 @@
                                 @endif
                                 @if ($configs?->lazada)
                                     <a href="{{ $configs->lazada }}" target="_blank" rel="noopener" class="hm-mk"><img src="{{ url('assets/images/lazada.webp') }}" alt="" width="22" height="22"> Lazada</a>
+                                @endif
+                                @if ($configs?->tiktokshop)
+                                    <a href="{{ $configs->tiktokshop }}" target="_blank" rel="noopener" class="hm-mk"><img src="{{ url('assets/images/tiktok.webp') }}" alt="" width="22" height="22"> TikTok Shop</a>
                                 @endif
                                 <a href="{{ url('book') }}" class="hm-mk" style="background:var(--hm-accent)"><i class="fas fa-book-open"></i> Lihat Katalog</a>
                             </div>

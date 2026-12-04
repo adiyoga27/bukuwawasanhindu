@@ -36,6 +36,7 @@ class WebsiteController extends Controller
                 'shopee' => $request->shopee,
                 'tokopedia' => $request->tokopedia,
                 'lazada' => $request->lazada,
+                'tiktokshop' => $request->tiktokshop,
                 'seo_meta_title' => $request->seo_meta_title,
                 'seo_meta_description' => $request->seo_meta_description,
                 'seo_meta_keywords' => $request->seo_meta_keywords,

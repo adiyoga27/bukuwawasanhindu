@@ -22,6 +22,7 @@
         ['url' => $configs?->shopee, 'logo' => 'shopee.svg', 'label' => 'Shopee'],
         ['url' => $configs?->tokopedia, 'logo' => 'tokopedia.svg', 'label' => 'Tokopedia'],
         ['url' => $configs?->lazada, 'logo' => 'lazada.webp', 'label' => 'Lazada'],
+        ['url' => $configs?->tiktokshop, 'logo' => 'tiktok.webp', 'label' => 'TikTok Shop'],
     ], fn ($m) => filled($m['url'])));
     $wa = preg_replace('/\D/', '', (string) ($configs?->phone ?? ''));
 @endphp

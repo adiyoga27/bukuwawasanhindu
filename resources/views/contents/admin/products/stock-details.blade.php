@@ -98,6 +98,8 @@
                             <option value="Terjual via WhatsApp"></option>
                             <option value="Terjual via Shopee"></option>
                             <option value="Terjual via Tokopedia"></option>
+                            <option value="Terjual via Lazada"></option>
+                            <option value="Terjual via TikTok Shop"></option>
                             <option value="Buku rusak"></option>
                             <option value="Penyesuaian stok opname"></option>
                         </datalist>

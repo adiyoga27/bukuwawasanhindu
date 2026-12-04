@@ -26,7 +26,7 @@
         $heading = 'Buku ' . $category->name;
         $intro = 'Koleksi buku Hindu kategori ' . $category->name . ' pilihan kami. Pesan mudah via WhatsApp atau marketplace favorit Anda.';
         $seoTitle = 'Buku ' . $category->name . ' | Toko Buku Hindu Online - ' . $siteName;
-        $seoDesc = 'Jual buku ' . $category->name . ' – ' . $books->total() . ' judul pilihan seputar agama Hindu & budaya Bali. Pesan mudah via WhatsApp, Shopee, Tokopedia & Lazada.';
+        $seoDesc = 'Jual buku ' . $category->name . ' – ' . $books->total() . ' judul pilihan seputar agama Hindu & budaya Bali. Pesan mudah via WhatsApp, Shopee, Tokopedia, Lazada & TikTok Shop.';
     } else {
         $heading = 'Koleksi Buku Hindu';
         $intro = 'Temukan buku filsafat, upacara, wariga, kitab suci, hingga budaya Bali. Cari judul atau pilih kategori di bawah.';
